@@ -62,7 +62,7 @@ body { overflow-x: clip; background: var(--bg); color: var(--ink); }
 .float { animation: float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .progress, .float, .blob, .checker, .bob { animation: none !important; }
+  .rise, .progress, .float, .blob, .mesh, .bob { animation: none !important; }
   .rotator > span { animation: none !important; opacity: 0; }
   .rotator > span:first-child { opacity: 1; transform: none; }
   .js .reveal { opacity: 1 !important; transform: none !important; }
@@ -99,12 +99,27 @@ body { overflow-x: clip; background: var(--bg); color: var(--ink); }
 .navlink:hover::after { transform: scaleX(.5); }
 .navlink.active::after { transform: scaleX(1); }
 
-.checker {
-  background: repeating-conic-gradient(rgba(255,255,255,.04) 0 25%, transparent 0 50%) 0 0 / 32px 32px;
-  mask-image: radial-gradient(ellipse 70% 90% at 50% 50%, #000 10%, transparent 80%);
-  animation: checker 4s linear infinite;
+.mesh {
+  background:
+    radial-gradient(40% 70% at 15% 20%, #3b82f6 0%, transparent 70%),
+    radial-gradient(35% 60% at 85% 80%, #22c55e 0%, transparent 70%),
+    radial-gradient(45% 80% at 60% 10%, #8b5cf6 0%, transparent 70%),
+    radial-gradient(40% 70% at 35% 95%, #06b6d4 0%, transparent 70%),
+    #1e1b4b;
+  background-size: 160% 160%;
+  animation: mesh 14s ease-in-out infinite alternate;
 }
-@keyframes checker { to { background-position: 32px 32px; } }
+@keyframes mesh {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 40%; }
+  100% { background-position: 30% 100%; }
+}
+.grain {
+  background-image: radial-gradient(rgba(255,255,255,.18) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  opacity: .5;
+}
 
 .bob { animation-name: bob; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes bob {

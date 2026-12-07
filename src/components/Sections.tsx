@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Icon, { hasIcon } from "./Icon";
 import CopyEmail from "./CopyEmail";
 import { Laptop, SafariWindow } from "./Devices";
@@ -191,11 +190,9 @@ const SOCIALS = [
   { n: "GitHub", href: profile.github, pos: "left-[11%]", dur: "7.5s", delay: "-4s" },
   { n: "Gmail", href: `mailto:${profile.email}`, pos: "right-[4%]", dur: "7s", delay: "-2s" },
   { n: "Instagram", href: "https://www.instagram.com/emraheliyew", pos: "right-[10.5%]", dur: "8.5s", delay: "-6s" },
-  { n: "Vision Chat", href: "https://visionchat.online", pos: "right-[17%]", dur: "5.5s", delay: "-3s" },
 ];
 
 function SocialIcon({ n, className }: { n: string; className: string }) {
-  if (n === "Vision Chat") return <Image src="/logos/visionchat.online.png" alt="" width={32} height={32} className={`${className} rounded-md`} unoptimized />;
   return <Icon name={n} mono={n === "GitHub"} className={`${className} ${n === "GitHub" ? "text-[#181717]" : ""}`} />;
 }
 
@@ -204,10 +201,9 @@ const WORDS = ["your API", "your online store", "your chatbot", "the job"];
 export function CallToAction() {
   return (
     <section className="mx-auto max-w-[1140px] px-5 py-10">
-      <div className="cta reveal zoom relative overflow-hidden rounded-3xl bg-[#0f1226] px-6 py-14 text-white ring-1 ring-white/10 md:py-16">
-        <div aria-hidden className="checker absolute inset-0" />
-        <div aria-hidden className="absolute -left-20 -top-24 h-64 w-64 rounded-full bg-[#3b82f6]/30 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-24 -right-16 h-64 w-64 rounded-full bg-[#22c55e]/25 blur-3xl" />
+      <div className="cta reveal zoom relative overflow-hidden rounded-3xl px-6 py-14 text-white md:py-16">
+        <div aria-hidden className="mesh absolute inset-0" />
+        <div aria-hidden className="grain absolute inset-0" />
 
         {SOCIALS.map((s) => (
           <a
@@ -225,11 +221,11 @@ export function CallToAction() {
 
         <div className="relative z-10 mx-auto max-w-xl text-center">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Have a project or a job offer?</h2>
-          <p className="mt-3 text-lg font-semibold text-white/85 md:text-xl">
-            Let&apos;s talk about{" "}
-            <span className="rotator inline-grid h-[1.3em] overflow-hidden align-bottom">
+          <p className="mt-3 flex items-center justify-center gap-[0.3em] text-lg font-semibold leading-[1.4] text-white/85 md:text-xl">
+            <span>Let&apos;s talk about</span>
+            <span className="rotator inline-grid h-[1.4em] overflow-hidden">
               {WORDS.map((w, i) => (
-                <span key={w} style={{ animationDelay: `${i * 2.5}s` }} className="bg-gradient-to-r from-[#60a5fa] to-[#4ade80] bg-clip-text text-transparent">{w}</span>
+                <span key={w} style={{ animationDelay: `${i * 2.5}s` }} className="bg-gradient-to-r from-[#fef08a] to-[#ffffff] bg-clip-text text-transparent">{w}</span>
               ))}
             </span>
           </p>
