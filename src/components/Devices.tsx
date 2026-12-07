@@ -40,17 +40,14 @@ export function SafariWindow({ domain, logo, shot, priority = false, className =
   );
 }
 
-/** MacBook with Safari open full screen. */
-export function Laptop({ domain, logo, shot, priority = false }: { domain: string; logo: string; shot: string; priority?: boolean }) {
+/** MacBook. Pass `children` to draw the screen yourself (sized in cqw of the laptop). */
+export function Laptop({ children }: { children: React.ReactNode }) {
   return (
     <div className="@container px-[5%]">
       <div className="rounded-t-[18px] bg-[#1c1c1e] p-[1.8%] pb-[2.2%] shadow-[0_30px_60px_-25px_rgba(30,20,60,.5)] ring-1 ring-black/30">
-        <div className="relative overflow-hidden rounded-[6px] bg-white">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-white">
           <span className="absolute left-1/2 top-0 z-10 h-[10px] w-[18%] -translate-x-1/2 rounded-b-md bg-[#1c1c1e]" />
-          <Toolbar domain={domain} logo={logo} compact />
-          <div className="relative aspect-[16/9.2]">
-            <Image src={shot} alt={`${domain} on a laptop`} fill priority={priority} sizes="(min-width: 1100px) 560px, 100vw" className="object-cover object-top" />
-          </div>
+          {children}
         </div>
       </div>
       <div className="relative -mx-[6%] h-[14px] rounded-b-[14px] bg-gradient-to-b from-[#e2e2e6] to-[#a9a9b0] shadow-[0_12px_20px_-10px_rgba(0,0,0,.4)] dark:from-[#5a5a62] dark:to-[#2c2c31]">

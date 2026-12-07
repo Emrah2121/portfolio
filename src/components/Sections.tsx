@@ -1,6 +1,7 @@
 import Icon, { hasIcon } from "./Icon";
 import CopyEmail from "./CopyEmail";
 import { Laptop, SafariWindow } from "./Devices";
+import LaravelScreen from "./LaravelScreen";
 import { education, experience, profile, projects, services, toolkit } from "@/data";
 
 type Project = (typeof projects)[number];
@@ -30,7 +31,6 @@ const Arrow = () => (
 );
 
 export function Hero() {
-  const featured = projects[0];
   const stats = [
     { value: "1.5+ Y.", label: "Experience" },
     { value: `${projects.length}`, label: "Live sites" },
@@ -62,7 +62,7 @@ export function Hero() {
           </dl>
         </div>
         <div className="float">
-          <Laptop domain={featured.domain} logo={featured.logo} shot={shot(featured)} priority />
+          <Laptop><LaravelScreen /></Laptop>
         </div>
       </div>
     </section>
