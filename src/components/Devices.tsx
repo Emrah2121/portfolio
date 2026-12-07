@@ -1,56 +1,61 @@
 import Image from "next/image";
 
-/** iPhone with iOS Safari: status bar on top, floating address bar at the bottom. Sizes scale with the phone width. */
-export function Phone({ domain, logo, shot, className = "", priority = false }: { domain: string; logo: string; shot: string; className?: string; priority?: boolean }) {
+const iconCls = "h-[15px] w-[15px] text-black/45 dark:text-white/45";
+
+function Toolbar({ domain, logo, compact = false }: { domain: string; logo: string; compact?: boolean }) {
   return (
-    <div className={`@container ${className}`}>
-    <div className="aspect-[390/844] rounded-[15cqw] bg-[#0b0b0d] p-[2.6cqw] shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] ring-1 ring-black/10">
-      <div className="relative h-full w-full overflow-hidden rounded-[12.5cqw] bg-white">
-        <div className="absolute inset-x-0 top-0 z-10 flex h-[12cqw] items-end justify-between bg-white px-[8cqw] pb-[1.8cqw] text-[3.6cqw] font-semibold text-black">
-          <span>9:41</span>
-          <span className="flex items-center gap-[1.4cqw]">
-            <svg viewBox="0 0 18 12" className="h-[3cqw]" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" /><rect x="10" y="3" width="3" height="9" rx="1" /><rect x="15" y="0" width="3" height="12" rx="1" /></svg>
-            <svg viewBox="0 0 16 12" className="h-[3cqw]" fill="currentColor"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .8C5.2.8 2.6 1.9.8 3.7L2 5c1.6-1.5 3.7-2.4 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.6c-.5 0-.9.2-1.2.5L8 11.6l1.2-1.3c-.3-.3-.7-.5-1.2-.5Z" /></svg>
-            <span className="relative flex h-[3.2cqw] w-[6.6cqw] items-center rounded-[1cqw] border border-black/40 p-[0.5cqw]"><span className="h-full w-[75%] rounded-[0.5cqw] bg-black" /></span>
-          </span>
-        </div>
-        <div className="absolute left-1/2 top-[2.6cqw] z-20 h-[8.4cqw] w-[28cqw] -translate-x-1/2 rounded-full bg-black" />
-        <div className="absolute inset-x-0 bottom-0 top-[12cqw]">
-          <Image src={shot} alt={`${domain} on an iPhone`} fill priority={priority} sizes="320px" className="object-cover object-top" />
-        </div>
-        <div className="absolute inset-x-[4cqw] bottom-[6cqw] z-10 flex items-center gap-[2cqw]">
-          <span className="grid h-[11cqw] w-[11cqw] place-items-center rounded-full bg-white/85 text-[5cqw] text-black shadow-md backdrop-blur">‹</span>
-          <span className="flex h-[11cqw] flex-1 items-center justify-center gap-[1.6cqw] rounded-full bg-white/85 px-[3cqw] text-[3.6cqw] font-medium text-black shadow-md backdrop-blur">
-            <Image src={logo} alt="" width={14} height={14} className="h-[3.8cqw] w-[3.8cqw] rounded-[0.8cqw] object-contain" unoptimized />
-            <span className="truncate">{domain}</span>
-          </span>
-          <span className="grid h-[11cqw] w-[11cqw] place-items-center rounded-full bg-white/85 text-[4cqw] font-bold text-black shadow-md backdrop-blur">···</span>
-        </div>
-        <div className="absolute bottom-[1.8cqw] left-1/2 z-10 h-[1.2cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-black/85" />
-      </div>
-    </div>
+    <div className={`relative flex items-center gap-3 border-b border-black/[0.06] bg-[#f6f6f8]/95 px-3.5 dark:border-white/[0.06] dark:bg-[#2b2b30] ${compact ? "h-8" : "h-11"}`}>
+      <span className="flex shrink-0 gap-[7px]">
+        <span className="h-3 w-3 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+        <span className="h-3 w-3 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+        <span className="h-3 w-3 rounded-full bg-[#28c840] ring-1 ring-black/10" />
+      </span>
+      <span className="hidden items-center gap-3 @[480px]:flex">
+        <svg viewBox="0 0 20 20" className={iconCls} fill="none" stroke="currentColor" strokeWidth={1.6}><rect x="2.5" y="3.5" width="15" height="13" rx="3" /><path d="M8 3.5v13" /></svg>
+        <svg viewBox="0 0 20 20" className={iconCls} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4 6 10l6 6" /></svg>
+        <svg viewBox="0 0 20 20" className={`${iconCls} opacity-50`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="m8 4 6 6-6 6" /></svg>
+      </span>
+      <span className={`absolute left-1/2 flex w-[52%] max-w-[380px] -translate-x-1/2 items-center justify-center gap-2 rounded-full bg-black/[0.055] px-3 text-black/70 dark:bg-white/[0.08] dark:text-white/75 ${compact ? "h-5 text-[10px]" : "h-7 text-[12px]"}`}>
+        <Image src={logo} alt="" width={14} height={14} className="h-3.5 w-3.5 rounded-[3px] object-contain" unoptimized />
+        <span className="truncate font-medium">{domain}</span>
+      </span>
+      <span className="ml-auto hidden items-center gap-3.5 @[480px]:flex">
+        <svg viewBox="0 0 20 20" className={iconCls} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round"><path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5M6 9H5a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 5 17h10a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 15 9h-1" /></svg>
+        <svg viewBox="0 0 20 20" className={iconCls} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+        <svg viewBox="0 0 20 20" className={iconCls} fill="none" stroke="currentColor" strokeWidth={1.6}><rect x="3" y="6" width="10" height="10" rx="2" /><path d="M7 3.5h7.5A2.5 2.5 0 0 1 17 6v7.5" /></svg>
+      </span>
     </div>
   );
 }
 
-/** Safari on a Mac: coloured window buttons, centred address field. */
-export function SafariWindow({ domain, logo, shot, className = "" }: { domain: string; logo: string; shot: string; className?: string }) {
+/** Safari window in the current macOS / iOS style: frosted toolbar, centred pill address field. */
+export function SafariWindow({ domain, logo, shot, priority = false, className = "" }: { domain: string; logo: string; shot: string; priority?: boolean; className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-xl bg-white shadow-[0_30px_60px_-25px_rgba(0,0,0,.45)] ring-1 ring-black/10 ${className}`}>
-      <div className="flex items-center gap-3 border-b border-black/5 bg-[#f4f4f5] px-3.5 py-2.5">
-        <span className="flex gap-1.5">
-          <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-          <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-          <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-        </span>
-        <span className="mx-auto flex min-w-0 items-center gap-2 rounded-md bg-black/[0.06] px-3 py-1 text-[11px] text-black/60">
-          <svg viewBox="0 0 12 14" className="h-2.5 w-2.5" fill="currentColor"><path d="M2 6V4a4 4 0 1 1 8 0v2h.5c.8 0 1.5.7 1.5 1.5v5c0 .8-.7 1.5-1.5 1.5h-9C.7 14 0 13.3 0 12.5v-5C0 6.7.7 6 1.5 6H2Zm2 0h4V4a2 2 0 1 0-4 0v2Z" /></svg>
-          <Image src={logo} alt="" width={12} height={12} className="h-3 w-3 rounded-sm object-contain" unoptimized />
-          <span className="truncate">{domain}</span>
-        </span>
-        <span className="w-[42px]" />
+    <div className={`@container overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-20px_rgba(30,20,60,.35)] ring-1 ring-black/[0.08] dark:ring-white/10 ${className}`}>
+      <Toolbar domain={domain} logo={logo} />
+      <div className="relative aspect-[16/10]">
+        <Image src={shot} alt={`${domain} in Safari`} fill priority={priority} sizes="(min-width: 1100px) 760px, 100vw" className="object-cover object-top" />
       </div>
-      <Image src={shot} alt={`${domain} in Safari`} width={1440} height={900} sizes="(min-width: 1100px) 700px, 100vw" className="block h-auto w-full" />
+    </div>
+  );
+}
+
+/** MacBook with Safari open full screen. */
+export function Laptop({ domain, logo, shot, priority = false }: { domain: string; logo: string; shot: string; priority?: boolean }) {
+  return (
+    <div className="@container px-[5%]">
+      <div className="rounded-t-[18px] bg-[#1c1c1e] p-[1.8%] pb-[2.2%] shadow-[0_30px_60px_-25px_rgba(30,20,60,.5)] ring-1 ring-black/30">
+        <div className="relative overflow-hidden rounded-[6px] bg-white">
+          <span className="absolute left-1/2 top-0 z-10 h-[10px] w-[18%] -translate-x-1/2 rounded-b-md bg-[#1c1c1e]" />
+          <Toolbar domain={domain} logo={logo} compact />
+          <div className="relative aspect-[16/9.2]">
+            <Image src={shot} alt={`${domain} on a laptop`} fill priority={priority} sizes="(min-width: 1100px) 560px, 100vw" className="object-cover object-top" />
+          </div>
+        </div>
+      </div>
+      <div className="relative -mx-[6%] h-[14px] rounded-b-[14px] bg-gradient-to-b from-[#e2e2e6] to-[#a9a9b0] shadow-[0_12px_20px_-10px_rgba(0,0,0,.4)] dark:from-[#5a5a62] dark:to-[#2c2c31]">
+        <span className="absolute left-1/2 top-0 h-[5px] w-[16%] -translate-x-1/2 rounded-b-md bg-black/15" />
+      </div>
     </div>
   );
 }

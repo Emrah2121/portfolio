@@ -7,4 +7,4 @@ npm install
 npm run dev
 ```
 
-All the text is in `src/data.ts`. Project screenshots are in `public/shots` (desktop) and `public/mobile` (iPhone), site icons in `public/logos`. Tech logos come from [Simple Icons](https://simpleicons.org).
+All the text is in `src/data.ts`. Project screenshots are in `public/shots`, site icons in `public/logos`. Tech logos come from [Simple Icons](https://simpleicons.org).

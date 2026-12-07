@@ -3,64 +3,66 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-work);
   --font-mono: var(--font-mono);
   --color-paper: var(--bg);
   --color-surface: var(--surface);
+  --color-soft: var(--soft);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
-  --color-link: var(--link);
-  --color-coral: var(--coral);
+  --color-brand: var(--brand);
+  --color-band: var(--band);
 }
 
 :root {
-  --bg: #ebe8e1;
-  --surface: #f6f4ef;
-  --ink: #18181b;
-  --muted: #67645d;
-  --rule: #d8d3c8;
-  --link: #3157f5;
-  --coral: #f2603d;
+  --bg: #f8f7fc;
+  --surface: #ffffff;
+  --soft: #f3ebff;
+  --ink: #171a2c;
+  --muted: #5d6276;
+  --rule: #e8e5f0;
+  --brand: #9929fb;
+  --band: #121527;
   color-scheme: light;
 }
 .dark {
-  --bg: #0e0f12;
-  --surface: #17181d;
-  --ink: #ebebef;
-  --muted: #9b9ba6;
-  --rule: #2a2c33;
-  --link: #8aa2ff;
-  --coral: #ff7a59;
+  --bg: #0e0f1c;
+  --surface: #161829;
+  --soft: #231c3f;
+  --ink: #ecebf5;
+  --muted: #a4a6ba;
+  --rule: #272a42;
+  --brand: #b46bff;
+  --band: #1a1d33;
   color-scheme: dark;
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { overflow-x: clip; background: var(--bg); color: var(--ink); transition: background-color .3s, color .3s; }
-::selection { background: var(--link); color: #fff; }
-a { text-underline-offset: 3px; }
+::selection { background: var(--brand); color: #fff; }
 
-/* Brand-tinted panel: set --c on the element */
-.tint { background: color-mix(in oklab, var(--c) 20%, var(--surface)); }
-.dark .tint { background: color-mix(in oklab, var(--c) 26%, var(--surface)); }
+.tint { background: color-mix(in oklab, var(--c) 14%, var(--surface)); }
+.dark .tint { background: color-mix(in oklab, var(--c) 22%, var(--surface)); }
 
-/* Scroll-driven animations. Browsers without support show everything static. */
-@keyframes reveal { from { opacity: 0; transform: translateY(48px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes rise { from { transform: translateY(70px); } to { transform: translateY(-30px); } }
+.btn { display: inline-flex; align-items: center; gap: .5rem; border-radius: 6px; padding: .7rem 1.25rem; font-size: .9rem; font-weight: 600; transition: all .2s; }
+.btn-brand { background: var(--brand); color: #fff; box-shadow: 0 10px 24px -10px var(--brand); }
+.btn-brand:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.btn-line { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.btn-line:hover { border-color: var(--brand); color: var(--brand); }
+
+@keyframes reveal { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { transform: translateY(40px); } to { transform: translateY(-20px); } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes fan-l { to { transform: translate(-30%, 40px) rotate(-14deg); } }
-@keyframes fan-r { to { transform: translate(30%, 60px) rotate(14deg); } }
-@keyframes fade-out { to { opacity: 0; transform: translateY(-40px); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
 @supports (animation-timeline: view()) {
-  .reveal { animation: reveal both cubic-bezier(.2,.7,.2,1); animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  .reveal { animation: reveal both cubic-bezier(.2,.7,.2,1); animation-timeline: view(); animation-range: entry 0% cover 28%; }
   .rise { animation: rise both linear; animation-timeline: view(); animation-range: cover 0% cover 100%; }
   .progress { animation: grow both linear; animation-timeline: scroll(root); }
-  .fan-l { animation: fan-l both linear; animation-timeline: scroll(root); animation-range: 0 600px; }
-  .fan-r { animation: fan-r both linear; animation-timeline: scroll(root); animation-range: 0 600px; }
-  .hero-fade { animation: fade-out both linear; animation-timeline: scroll(root); animation-range: 0 520px; }
 }
+.float { animation: float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, .rise, .progress, .fan-l, .fan-r, .hero-fade { animation: none !important; }
+  .reveal, .rise, .progress, .float { animation: none !important; }
 }
