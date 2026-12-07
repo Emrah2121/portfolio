@@ -1,12 +1,10 @@
-# Amrah Aliyev — Portfolio
+# amrah-aliyev.vercel.app
 
-Personal portfolio of **Amrah Aliyev**, Backend Developer (Laravel · Node.js / TypeScript · AI).
-
-Built with Next.js (App Router), React, Tailwind CSS and Motion. Deployed on Vercel.
+My portfolio site. Next.js App Router and Tailwind CSS, deployed on Vercel.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Content lives in `src/data.ts`.
+All the text is in `src/data.ts`. Project screenshots are in `public/shots`, site icons in `public/logos`. Tech logos come from [Simple Icons](https://simpleicons.org).

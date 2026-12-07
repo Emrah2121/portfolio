@@ -1,97 +1,86 @@
 export const profile = {
   name: "Amrah Aliyev",
-  short: "AA",
-  role: "Backend Developer",
-  stack: "Laravel · Node.js / TypeScript · AI",
+  role: "Backend developer",
   location: "Baku, Azerbaijan",
   email: "developeremrah29@gmail.com",
   github: "https://github.com/Emrah2121",
+  githubHandle: "Emrah2121",
   linkedin: "https://www.linkedin.com/in/emrah-aliyev/",
 };
 
-export const stats = [
-  { value: "1.5+", label: "Years in commercial development" },
-  { value: "6", label: "Production projects shipped" },
-  { value: "4", label: "LLM providers integrated" },
-  { value: "24/7", label: "AI SaaS running in production" },
-];
-
 export const toolkit = [
-  { title: "Back end", items: ["PHP", "Laravel", "Node.js", "TypeScript", "Fastify", "WordPress", "REST APIs", "Webhooks", "Auth"] },
-  { title: "AI & LLM", items: ["OpenAI", "Anthropic Claude", "Gemini", "Groq", "RAG", "pgvector", "Prompt caching"] },
-  { title: "Databases", items: ["MySQL", "PostgreSQL", "Redis", "Prisma ORM", "Query optimization"] },
+  { title: "Back end", items: ["PHP", "Laravel", "Node.js", "TypeScript", "Fastify", "WordPress"] },
+  { title: "AI", items: ["OpenAI", "Anthropic", "Gemini", "Groq", "pgvector"] },
+  { title: "Data", items: ["MySQL", "PostgreSQL", "Redis", "BullMQ", "Prisma"] },
   { title: "Front end", items: ["React", "Next.js", "JavaScript", "Tailwind CSS", "Vite", "PWA"] },
-  { title: "Integrations", items: ["Meta Graph API", "WhatsApp Cloud API", "Instagram API", "Payment gateways", "Telegram Bot API", "Web Push"] },
-  { title: "DevOps & tools", items: ["Git", "GitLab", "Docker", "Linux", "nginx", "BullMQ", "SSE", "Vitest", "Postman", "Jira", "Claude Code"] },
+  { title: "Integrations", items: ["Meta Graph API", "WhatsApp Cloud API", "Instagram API", "Telegram Bot API"] },
+  { title: "Tools", items: ["Git", "GitLab", "Docker", "Linux", "nginx", "Vitest", "Postman", "Jira", "Claude Code"] },
 ];
 
 export const services = [
   {
-    title: "Backend & REST APIs",
-    text: "Laravel and Node.js back ends with clean architecture, documented REST APIs, auth and role systems that front ends and partners can rely on.",
-    included: ["API design & documentation", "Auth, roles & permissions", "Payment gateway integration"],
-    icon: "api",
+    title: "Laravel and Node.js APIs",
+    text: "REST APIs with auth, roles and payment gateways, documented in Postman so the front-end team can work without waiting on me.",
+    stack: ["Laravel", "Node.js", "Postman"],
   },
   {
-    title: "AI Assistants & LLM",
-    text: "Production AI features: chat assistants, RAG over your own data, and cost control with embedding and prompt caching.",
-    included: ["OpenAI, Claude, Gemini, Groq", "RAG with pgvector", "Instagram & WhatsApp bots"],
-    icon: "ai",
+    title: "AI assistants on your own data",
+    text: "Chat assistants that answer from your catalog and documents (RAG on pgvector), with embedding and prompt caching to keep the API bill low.",
+    stack: ["PostgreSQL", "Anthropic", "Gemini"],
   },
   {
-    title: "Full-stack Web Apps",
-    text: "E-commerce stores, CRMs and corporate sites with Next.js or React on top of a solid back end. Multilingual and SEO-ready.",
-    included: ["E-commerce & CRM", "Multilingual (AZ / RU / EN)", "SEO & performance"],
-    icon: "web",
+    title: "Instagram and WhatsApp bots",
+    text: "Bots on Meta's official Graph API: OAuth, webhooks, comment replies and handoff to a human operator.",
+    stack: ["Meta Graph API", "Instagram", "WhatsApp"],
   },
   {
-    title: "Databases & Performance",
-    text: "Schema design, slow-query fixes and caching layers so the app stays fast as the data grows.",
-    included: ["MySQL & PostgreSQL design", "Redis caching & queues", "Docker & Linux deploys"],
-    icon: "db",
+    title: "Speeding up slow apps",
+    text: "Schema fixes, indexes, Redis caching and queues for apps that got slow as the data grew.",
+    stack: ["MySQL", "Redis", "Docker"],
   },
 ];
 
 export const experience = [
   {
-    role: "Founder & Full-stack Developer",
+    role: "Founder and full-stack developer",
     company: "Vision Chat",
     link: "https://visionchat.online",
-    period: "2026 — Present",
+    period: "2026 – now",
     points: [
-      "Built a multi-tenant SaaS that answers Instagram and WhatsApp DMs with AI, directly on Meta's official Graph APIs (OAuth, webhooks, comment automation, operator handoff).",
-      "Node.js / TypeScript back end with Fastify, Prisma and PostgreSQL (pgvector, pg_trgm); BullMQ queues on Redis with per-tenant fair scheduling.",
-      "Integrated OpenAI, Anthropic, Gemini and Groq: RAG over knowledge files and catalogs, embedding cache, prompt caching and conversation summaries to cut AI cost.",
-      "Real-time admin panel in React 19, Vite and Tailwind (installable PWA) with Server-Sent Events from Postgres LISTEN/NOTIFY.",
-      "Tenant isolation, AES-256-GCM encrypted secrets, SSRF protection, Vitest suite; deploys to a Linux VPS with nginx and nightly encrypted backups.",
+      "Multi-tenant SaaS that answers Instagram and WhatsApp DMs with AI, built on Meta's official Graph APIs (OAuth, webhooks, comment automation, operator handoff).",
+      "Node.js and TypeScript back end on Fastify, Prisma and PostgreSQL (pgvector, pg_trgm). BullMQ queues on Redis with fair scheduling per tenant.",
+      "OpenAI, Anthropic, Gemini and Groq behind one interface. RAG over knowledge files and catalogs, embedding cache, prompt caching and conversation summaries to cut cost.",
+      "Admin panel in React 19, Vite and Tailwind, installable as a PWA, with live updates over Server-Sent Events from Postgres LISTEN/NOTIFY.",
+      "Tenant isolation, AES-256-GCM encrypted secrets, SSRF protection and a Vitest suite. Runs on a Linux VPS behind nginx with nightly encrypted backups.",
     ],
   },
   {
-    role: "Backend Developer",
+    role: "Backend developer",
     company: "GlobalSoft",
-    period: "Jan 2025 — Sep 2026",
+    period: "Jan 2025 – Sep 2026",
     points: [
-      "Developed and maintained production web applications in Laravel and PHP.",
-      "Designed RESTful APIs for front-end clients and third-party integrations, tested and documented with Postman.",
-      "Designed MySQL schemas, optimized queries and used Redis caching to improve performance.",
-      "Built responsive UIs with Next.js, React and Tailwind; multilingual apps, SEO and payment gateways.",
-      "Containerized apps with Docker; collaborated via Git and GitLab with code reviews.",
+      "Built and maintained production web applications in Laravel and PHP.",
+      "Designed REST APIs for front ends and third-party integrations, tested and documented in Postman.",
+      "Designed MySQL schemas, rewrote slow queries and added Redis caching.",
+      "Built front ends in Next.js, React and Tailwind: multilingual sites, SEO and payment gateways.",
+      "Shipped apps in Docker and worked in GitLab with code review.",
     ],
   },
 ];
 
 export const projects = [
-  { name: "Vision Chat", domain: "visionchat.online", url: "https://visionchat.online", kind: "AI SaaS", text: "AI assistant that answers Instagram and WhatsApp DMs in seconds, 24/7, for small businesses.", tags: ["Node.js", "TypeScript", "PostgreSQL", "LLM"], featured: true },
-  { name: "Avon Partner", domain: "avonpartner.az", url: "https://avonpartner.az", kind: "E-commerce", text: "E-commerce platform for Avon partners with catalog, orders and payments.", tags: ["Laravel", "MySQL", "Payments"] },
-  { name: "DTX Hospital", domain: "dtxhospital.gov.az", url: "https://dtxhospital.gov.az", kind: "Healthcare", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel", "Multilingual", "SEO"] },
-  { name: "Avon Retail CRM", domain: "retail.avon.net.az", url: "https://retail.avon.net.az", kind: "CRM", text: "Wholesale sales CRM for Avon with order flow and reporting.", tags: ["Laravel", "REST API", "Redis"] },
-  { name: "Kendimiz", domain: "kendimiz.az", url: "https://kendimiz.az", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel", "E-commerce"] },
-  { name: "AFN Rent a Car", domain: "afnrentacar.az", url: "https://afnrentacar.az", kind: "Booking", text: "Car rental website in Azerbaijani, Russian and English.", tags: ["Laravel", "AZ / RU / EN"] },
+  { name: "Vision Chat", domain: "visionchat.online", url: "https://visionchat.online", logo: "/logos/visionchat.online.png", kind: "AI SaaS, my own product", text: "Answers a shop's Instagram, WhatsApp and website messages from its own catalog, day and night, and calls a person on the team when the bot can't help.", tags: ["Node.js", "TypeScript", "PostgreSQL", "Redis", "React"] },
+  { name: "Avon Partner", domain: "avonpartner.az", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL"] },
+  { name: "Avon Retail CRM", domain: "retail.avon.net.az", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis"] },
+  { name: "DTX Hospital", domain: "dtxhospital.gov.az", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel"] },
+  { name: "Kendimiz", domain: "kendimiz.az", url: "https://kendimiz.az", logo: "/logos/kendimiz.az.png", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel"] },
+  { name: "AFN Rent a Car", domain: "afnrentacar.az", url: "https://afnrentacar.az", logo: "/logos/afnrentacar.az.svg", kind: "Car rental", text: "Car and bus rental site in Azerbaijani, Russian and English.", tags: ["Laravel"] },
 ];
 
 export const education = {
   degree: "Bachelor's in Information Technology",
   school: "Azerbaijan State Oil and Industry University",
-  period: "2021 — 2025",
-  cert: "Frontend Development Certificate — Code for Future",
+  period: "2021 – 2025",
+  cert: "Frontend development certificate, Code for Future",
+  languages: "Azerbaijani (native), English (intermediate)",
 };

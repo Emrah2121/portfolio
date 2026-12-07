@@ -2,41 +2,16 @@
 
 @theme inline {
   --font-sans: var(--font-inter);
-  --font-display: var(--font-grotesk);
-  --color-ink: #07060d;
-  --color-panel: #0f0d1a;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-muted: #9b97ad;
+  --font-mono: var(--font-mono);
+  --color-paper: #f7f7f5;
+  --color-ink: #111111;
+  --color-muted: #6b6b68;
+  --color-rule: #e4e4e0;
+  --color-link: #0066ff;
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
-body { background: #07060d; color: #ecebf3; overflow-x: hidden; }
-::selection { background: rgba(139, 92, 246, 0.45); color: #fff; }
-
-.text-grad {
-  background: linear-gradient(90deg, #c4b5fd 0%, #f0abfc 45%, #f472b6 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.bg-grad { background: linear-gradient(135deg, #7c3aed 0%, #c026d3 55%, #ec4899 100%); }
-.glass {
-  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-}
-.glow { box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 20px 60px -20px rgba(168, 85, 247, 0.45); }
-.eyebrow { font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: #9b97ad; }
-.grid-fade {
-  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
-}
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee { animation: marquee 38s linear infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.caret { animation: blink 1s step-end infinite; }
-@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.floaty { animation: floaty 6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .marquee, .floaty, .caret { animation: none; }
-}
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { background: #f7f7f5; color: #111; }
+::selection { background: #0066ff; color: #fff; }
+a { text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
