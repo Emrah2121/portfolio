@@ -1,4 +1,5 @@
 import {
+  siHtml5, siCss, siBootstrap,
   siAnthropic, siClaude, siDocker, siFastify, siGit, siGithub, siGitlab, siGmail, siGooglegemini,
   siInstagram, siJavascript, siJira, siLaravel, siLinux, siMeta, siMysql, siNextdotjs, siNginx,
   siNodedotjs, siPhp, siPostgresql, siPostman, siPrisma, siPwa, siReact, siRedis, siTailwindcss,
@@ -17,6 +18,7 @@ const MAP: Record<string, SI> = {
   "Instagram API": siInstagram, "Telegram Bot API": siTelegram, "Git": siGit, "GitLab": siGitlab,
   "Docker": siDocker, "Linux": siLinux, "nginx": siNginx, "Postman": siPostman, "Jira": siJira,
   "Vitest": siVitest, "JavaScript": siJavascript, "PWA": siPwa, "GitHub": siGithub, "Gmail": siGmail,
+  "HTML": siHtml5, "CSS": siCss, "Bootstrap": siBootstrap,
 };
 
 // simple-icons no longer ships the LinkedIn mark.

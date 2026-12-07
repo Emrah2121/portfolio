@@ -12,7 +12,7 @@ export const toolkit = [
   { title: "Back end", items: ["PHP", "Laravel", "Node.js", "TypeScript", "Fastify", "WordPress"] },
   { title: "AI", items: ["OpenAI", "Anthropic", "Gemini", "Groq", "pgvector"] },
   { title: "Data", items: ["MySQL", "PostgreSQL", "Redis", "BullMQ", "Prisma"] },
-  { title: "Front end", items: ["React", "Next.js", "JavaScript", "Tailwind CSS", "Vite", "PWA"] },
+  { title: "Front end", items: ["HTML", "CSS", "React", "Next.js", "JavaScript", "Tailwind CSS", "Vite", "PWA"] },
   { title: "Integrations", items: ["Meta Graph API", "WhatsApp Cloud API", "Instagram API", "Telegram Bot API"] },
   { title: "Tools", items: ["Git", "GitLab", "Docker", "Linux", "nginx", "Vitest", "Postman", "Jira", "Claude Code"] },
 ];
@@ -56,12 +56,12 @@ export const experience = [
 ];
 
 export const projects = [
-  { name: "Vision Chat", domain: "visionchat.online", color: "#0066ff", url: "https://visionchat.online", logo: "/logos/visionchat.online.png", kind: "AI SaaS", text: "AI assistant that answers a shop's Instagram, WhatsApp and website messages from its own catalog, day and night, and calls a person on the team when it can't help.", tags: ["Node.js", "TypeScript", "PostgreSQL", "Redis", "React"] },
-  { name: "Avon Partner", domain: "avonpartner.az", color: "#e4007c", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL"] },
-  { name: "Avon Retail CRM", domain: "retail.avon.net.az", color: "#ff5a8a", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis"] },
-  { name: "DTX Hospital", domain: "dtxhospital.gov.az", color: "#2d8fd6", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel"] },
-  { name: "Kendimiz", domain: "kendimiz.az", color: "#3aa845", url: "https://kendimiz.az", logo: "/logos/kendimiz.az.png", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel"] },
-  { name: "AFN Rent a Car", domain: "afnrentacar.az", color: "#f57c1f", url: "https://afnrentacar.az", logo: "/logos/afnrentacar.az.svg", kind: "Car rental", text: "Car and bus rental site in Azerbaijani, Russian and English.", tags: ["Laravel"] },
+  { name: "Vision Chat", domain: "visionchat.online", color: "#0066ff", url: "https://visionchat.online", logo: "/logos/visionchat.online.png", kind: "AI SaaS", text: "AI assistant that answers a shop's Instagram, WhatsApp and website messages from its own catalog, day and night, and calls a person on the team when it can't help.", tags: ["Node.js", "TypeScript", "PostgreSQL", "Redis", "React", "HTML", "CSS"] },
+  { name: "Avon Partner", domain: "avonpartner.az", color: "#e4007c", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL", "HTML", "CSS"] },
+  { name: "Avon Retail CRM", domain: "retail.avon.net.az", color: "#ff5a8a", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis", "HTML", "CSS"] },
+  { name: "DTX Hospital", domain: "dtxhospital.gov.az", color: "#2d8fd6", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel", "HTML", "CSS"] },
+  { name: "Kendimiz", domain: "kendimiz.az", color: "#3aa845", url: "https://kendimiz.az", logo: "/logos/kendimiz.az.png", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel", "HTML", "CSS"] },
+  { name: "AFN Rent a Car", domain: "afnrentacar.az", color: "#f57c1f", url: "https://afnrentacar.az", logo: "/logos/afnrentacar.az.svg", kind: "Car rental", text: "Car and bus rental site in Azerbaijani, Russian and English.", tags: ["Laravel", "HTML", "CSS"] },
 ];
 
 export const education = {
