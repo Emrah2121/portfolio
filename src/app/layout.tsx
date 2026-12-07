@@ -5,7 +5,7 @@ import "./globals.css";
 const work = Work_Sans({ variable: "--font-work", subsets: ["latin", "latin-ext"] });
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+const THEME_SCRIPT = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://amrah-aliyev.vercel.app"),

@@ -38,7 +38,6 @@ export function Hero() {
   ];
   return (
     <section id="top" className="relative">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[680px] bg-[radial-gradient(ellipse_55%_75%_at_100%_0%,#f3c4ff_0%,#e4d4ff_30%,#d7f7ee_55%,transparent_75%)] opacity-70 dark:opacity-20" />
       <div className="mx-auto grid max-w-[1140px] items-center gap-14 px-5 pb-20 pt-16 lg:grid-cols-[1fr_1.05fr] lg:pt-24">
         <div>
           <h1 className="text-5xl font-semibold leading-[1.08] tracking-tight md:text-6xl">
@@ -74,7 +73,7 @@ export function About() {
   return (
     <section id="about" className="mx-auto max-w-[1140px] px-5 py-24">
       <div className="grid items-center gap-16 lg:grid-cols-2">
-        <div className="reveal relative mx-auto w-full max-w-[460px]">
+        <div className="reveal from-left relative mx-auto w-full max-w-[460px]">
           <div className="grid grid-cols-4 gap-3 rounded-2xl bg-soft p-6">
             {tiles.map((t) => (
               <div key={t} title={t} className="grid aspect-square place-items-center rounded-xl bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-md">
@@ -94,7 +93,7 @@ export function About() {
             ))}
           </div>
         </div>
-        <div className="reveal">
+        <div className="reveal from-right">
           <h2 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">A backend developer who starts with the business logic</h2>
           <p className="mt-6 text-lg leading-relaxed text-muted">
             I have 1.5+ years of commercial experience with Laravel and REST APIs. Before I write code I work out how the business actually runs, then design the database and the API around it.
@@ -123,7 +122,7 @@ export function Process() {
   return (
     <section id="process" className="bg-surface/60 py-24 dark:bg-transparent">
       <div className="mx-auto grid max-w-[1140px] gap-14 px-5 lg:grid-cols-[1fr_1.3fr] lg:items-center">
-        <div className="reveal">
+        <div className="reveal from-left">
           <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">Work process</h2>
           <p className="mt-5 text-lg leading-relaxed text-muted">
             Every project goes the same way: the business logic first, then the data, then the code.
@@ -134,7 +133,7 @@ export function Process() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           {STEPS.map((s, i) => (
-            <div key={s.title} className={`reveal rounded-xl border border-rule bg-surface p-7 shadow-[0_10px_30px_-18px_rgba(40,20,80,.25)] ${i % 2 ? "sm:translate-y-10" : ""}`}>
+            <div key={s.title} style={{ "--d": `${i * 0.08}s` } as React.CSSProperties} className={`reveal ${i % 2 ? "from-right" : "from-left"} rounded-xl border border-rule bg-surface p-7 shadow-[0_10px_30px_-18px_rgba(40,20,80,.25)] ${i % 2 ? "sm:translate-y-10" : ""}`}>
               <span className="grid h-12 w-12 place-items-center rounded-lg bg-soft text-brand">
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">{s.icon}</svg>
               </span>
@@ -148,10 +147,10 @@ export function Process() {
   );
 }
 
-function ProjectCard({ p, wide = false }: { p: Project; wide?: boolean }) {
+function ProjectCard({ p, wide = false, from = "" }: { p: Project; wide?: boolean; from?: string }) {
   return (
     <article
-      className={`reveal group overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_10px_30px_-20px_rgba(40,20,80,.25)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(40,20,80,.35)] ${wide ? "md:col-span-2 md:grid md:grid-cols-[1.55fr_1fr] md:items-center" : ""}`}
+      className={`reveal ${from} group overflow-hidden rounded-xl border border-rule bg-surface shadow-[0_10px_30px_-20px_rgba(40,20,80,.25)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(40,20,80,.35)] ${wide ? "md:col-span-2 md:grid md:grid-cols-[1.55fr_1fr] md:items-center" : ""}`}
       style={{ "--c": p.color } as React.CSSProperties}
     >
       <div className={`tint ${wide ? "p-6 md:p-10" : "p-5 sm:p-7"}`}>
@@ -176,8 +175,11 @@ export function Work() {
     <section className="mx-auto max-w-[1140px] px-5 py-24">
       <Heading id="work" center title="Portfolio" text="Sites I built or worked on that are live right now. Click any of them to open it." />
       <div className="grid gap-7 md:grid-cols-2">
-        <ProjectCard p={main} wide />
-        {rest.map((p) => <ProjectCard key={p.domain} p={p} />)}
+        <ProjectCard p={main} wide from="zoom" />
+        {rest.map((p, i) => {
+          const lastAlone = i === rest.length - 1 && rest.length % 2 === 1;
+          return <ProjectCard key={p.domain} p={p} wide={lastAlone} from={lastAlone ? "" : i % 2 ? "from-right" : "from-left"} />;
+        })}
       </div>
     </section>
   );
@@ -186,7 +188,7 @@ export function Work() {
 export function CallToAction() {
   return (
     <section className="bg-band py-20 text-white">
-      <div className="reveal mx-auto max-w-3xl px-5 text-center">
+      <div className="reveal zoom mx-auto max-w-3xl px-5 text-center">
         <h2 className="text-3xl font-semibold leading-tight tracking-tight md:text-5xl">Have a project or a job offer?<br />Let&apos;s talk about it.</h2>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
           I&apos;m open to backend roles in Baku and to freelance work on APIs and chat assistants.
@@ -203,7 +205,7 @@ export function Experience() {
       <Heading id="experience" title="Experience" text="Where I've worked and studied." />
       <div className="space-y-6">
         {experience.map((e) => (
-          <div key={e.company} className="reveal grid gap-6 rounded-xl border border-rule bg-surface p-7 md:grid-cols-[240px_1fr] md:p-10">
+          <div key={e.company} className="reveal from-left grid gap-6 rounded-xl border border-rule bg-surface p-7 md:grid-cols-[240px_1fr] md:p-10">
             <div>
               <span className="inline-block rounded-md bg-soft px-3 py-1 text-sm font-medium text-brand">{e.period}</span>
               <p className="mt-4 text-xl font-semibold">{e.company}</p>
@@ -216,7 +218,7 @@ export function Experience() {
             </ul>
           </div>
         ))}
-        <div className="reveal grid gap-6 rounded-xl border border-rule bg-surface p-7 md:grid-cols-[240px_1fr] md:p-10">
+        <div className="reveal from-right grid gap-6 rounded-xl border border-rule bg-surface p-7 md:grid-cols-[240px_1fr] md:p-10">
           <div>
             <span className="inline-block rounded-md bg-soft px-3 py-1 text-sm font-medium text-brand">{education.period}</span>
             <p className="mt-4 text-xl font-semibold">Education</p>
@@ -245,8 +247,8 @@ export function Services() {
           <a href="#contact" className="btn btn-brand mt-8">Say Hello!</a>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
-          {services.map((s) => (
-            <div key={s.title} className="reveal rounded-xl border border-rule bg-surface p-7 transition hover:border-brand/40">
+          {services.map((s, i) => (
+            <div key={s.title} style={{ "--d": `${i * 0.08}s` } as React.CSSProperties} className={`reveal ${i % 2 ? "from-right" : "from-left"} rounded-xl border border-rule bg-surface p-7 transition hover:border-brand/40`}>
               <div className="flex gap-2">
                 {s.stack.map((n) => (
                   <span key={n} className="grid h-11 w-11 place-items-center rounded-lg bg-soft"><Icon name={n} className="h-5 w-5" /></span>

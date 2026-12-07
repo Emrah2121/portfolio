@@ -56,6 +56,7 @@ export const experience = [
 ];
 
 export const projects = [
+  { name: "Vision Chat", domain: "visionchat.online", color: "#0066ff", url: "https://visionchat.online", logo: "/logos/visionchat.online.png", kind: "AI SaaS", text: "AI assistant that answers a shop's Instagram, WhatsApp and website messages from its own catalog, day and night, and calls a person on the team when it can't help.", tags: ["Node.js", "TypeScript", "PostgreSQL", "Redis", "React"] },
   { name: "Avon Partner", domain: "avonpartner.az", color: "#e4007c", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL"] },
   { name: "Avon Retail CRM", domain: "retail.avon.net.az", color: "#ff5a8a", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis"] },
   { name: "DTX Hospital", domain: "dtxhospital.gov.az", color: "#2d8fd6", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel"] },
