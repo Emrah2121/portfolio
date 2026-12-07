@@ -5,22 +5,27 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://amrah-aliyev.vercel.app"),
   title: "Amrah Aliyev, backend developer in Baku",
   description:
-    "Laravel and Node.js developer in Baku. Built Vision Chat, an AI assistant for Instagram and WhatsApp DMs, plus stores, CRMs and sites for Avon, DTX Hospital and others.",
+    "Laravel and Node.js developer in Baku. Stores, CRMs and sites for Avon, DTX Hospital, Kendimiz and AFN Rent a Car.",
   openGraph: {
     title: "Amrah Aliyev, backend developer",
-    description: "Laravel, Node.js and TypeScript. Builder of Vision Chat.",
+    description: "Laravel, Node.js and TypeScript. APIs, stores, CRMs and chat assistants.",
     type: "website",
-    images: ["/shots/visionchat.online.jpg"],
+    images: ["/shots/avonpartner.az.jpg"],
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${mono.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans">{children}</body>
     </html>
   );

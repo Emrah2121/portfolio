@@ -11,7 +11,7 @@ export default function CopyEmail({ email }: { email: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1600);
       }}
-      className="rounded-md border border-rule bg-white px-3 py-2 text-sm text-muted hover:text-ink"
+      className="rounded-full border border-rule bg-surface px-4 py-2.5 text-sm text-muted hover:text-ink"
     >
       {copied ? "Copied" : "Copy"}
     </button>

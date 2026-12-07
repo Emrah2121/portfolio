@@ -42,19 +42,6 @@ export const services = [
 
 export const experience = [
   {
-    role: "Founder and full-stack developer",
-    company: "Vision Chat",
-    link: "https://visionchat.online",
-    period: "2026 – now",
-    points: [
-      "Multi-tenant SaaS that answers Instagram and WhatsApp DMs with AI, built on Meta's official Graph APIs (OAuth, webhooks, comment automation, operator handoff).",
-      "Node.js and TypeScript back end on Fastify, Prisma and PostgreSQL (pgvector, pg_trgm). BullMQ queues on Redis with fair scheduling per tenant.",
-      "OpenAI, Anthropic, Gemini and Groq behind one interface. RAG over knowledge files and catalogs, embedding cache, prompt caching and conversation summaries to cut cost.",
-      "Admin panel in React 19, Vite and Tailwind, installable as a PWA, with live updates over Server-Sent Events from Postgres LISTEN/NOTIFY.",
-      "Tenant isolation, AES-256-GCM encrypted secrets, SSRF protection and a Vitest suite. Runs on a Linux VPS behind nginx with nightly encrypted backups.",
-    ],
-  },
-  {
     role: "Backend developer",
     company: "GlobalSoft",
     period: "Jan 2025 – Sep 2026",
@@ -69,12 +56,11 @@ export const experience = [
 ];
 
 export const projects = [
-  { name: "Vision Chat", domain: "visionchat.online", url: "https://visionchat.online", logo: "/logos/visionchat.online.png", kind: "AI SaaS, my own product", text: "Answers a shop's Instagram, WhatsApp and website messages from its own catalog, day and night, and calls a person on the team when the bot can't help.", tags: ["Node.js", "TypeScript", "PostgreSQL", "Redis", "React"] },
-  { name: "Avon Partner", domain: "avonpartner.az", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL"] },
-  { name: "Avon Retail CRM", domain: "retail.avon.net.az", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis"] },
-  { name: "DTX Hospital", domain: "dtxhospital.gov.az", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel"] },
-  { name: "Kendimiz", domain: "kendimiz.az", url: "https://kendimiz.az", logo: "/logos/kendimiz.az.png", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel"] },
-  { name: "AFN Rent a Car", domain: "afnrentacar.az", url: "https://afnrentacar.az", logo: "/logos/afnrentacar.az.svg", kind: "Car rental", text: "Car and bus rental site in Azerbaijani, Russian and English.", tags: ["Laravel"] },
+  { name: "Avon Partner", domain: "avonpartner.az", color: "#e4007c", url: "https://avonpartner.az", logo: "/logos/avonpartner.az.jpg", kind: "E-commerce", text: "Online store for Avon partners with catalog, campaigns, orders and payments.", tags: ["Laravel", "MySQL"] },
+  { name: "Avon Retail CRM", domain: "retail.avon.net.az", color: "#ff5a8a", url: "https://retail.avon.net.az", logo: "/logos/retail.avon.net.az.jpg", kind: "Internal CRM", text: "Wholesale sales CRM for Avon with order flow and reports.", tags: ["Laravel", "Redis"] },
+  { name: "DTX Hospital", domain: "dtxhospital.gov.az", color: "#2d8fd6", url: "https://dtxhospital.gov.az", logo: "/logos/dtxhospital.gov.az.png", kind: "Hospital website", text: "Official multilingual website of DTX Hospital.", tags: ["Laravel"] },
+  { name: "Kendimiz", domain: "kendimiz.az", color: "#3aa845", url: "https://kendimiz.az", logo: "/logos/kendimiz.az.png", kind: "E-commerce", text: "Online store for local farm products.", tags: ["Laravel"] },
+  { name: "AFN Rent a Car", domain: "afnrentacar.az", color: "#f57c1f", url: "https://afnrentacar.az", logo: "/logos/afnrentacar.az.svg", kind: "Car rental", text: "Car and bus rental site in Azerbaijani, Russian and English.", tags: ["Laravel"] },
 ];
 
 export const education = {

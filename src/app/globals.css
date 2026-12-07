@@ -1,17 +1,66 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-inter);
   --font-mono: var(--font-mono);
-  --color-paper: #f7f7f5;
-  --color-ink: #111111;
-  --color-muted: #6b6b68;
-  --color-rule: #e4e4e0;
-  --color-link: #0066ff;
+  --color-paper: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-link: var(--link);
+  --color-coral: var(--coral);
+}
+
+:root {
+  --bg: #ebe8e1;
+  --surface: #f6f4ef;
+  --ink: #18181b;
+  --muted: #67645d;
+  --rule: #d8d3c8;
+  --link: #3157f5;
+  --coral: #f2603d;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0e0f12;
+  --surface: #17181d;
+  --ink: #ebebef;
+  --muted: #9b9ba6;
+  --rule: #2a2c33;
+  --link: #8aa2ff;
+  --coral: #ff7a59;
+  color-scheme: dark;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-body { background: #f7f7f5; color: #111; }
-::selection { background: #0066ff; color: #fff; }
+body { overflow-x: clip; background: var(--bg); color: var(--ink); transition: background-color .3s, color .3s; }
+::selection { background: var(--link); color: #fff; }
 a { text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Brand-tinted panel: set --c on the element */
+.tint { background: color-mix(in oklab, var(--c) 20%, var(--surface)); }
+.dark .tint { background: color-mix(in oklab, var(--c) 26%, var(--surface)); }
+
+/* Scroll-driven animations. Browsers without support show everything static. */
+@keyframes reveal { from { opacity: 0; transform: translateY(48px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { transform: translateY(70px); } to { transform: translateY(-30px); } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fan-l { to { transform: translate(-30%, 40px) rotate(-14deg); } }
+@keyframes fan-r { to { transform: translate(30%, 60px) rotate(14deg); } }
+@keyframes fade-out { to { opacity: 0; transform: translateY(-40px); } }
+
+@supports (animation-timeline: view()) {
+  .reveal { animation: reveal both cubic-bezier(.2,.7,.2,1); animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  .rise { animation: rise both linear; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  .progress { animation: grow both linear; animation-timeline: scroll(root); }
+  .fan-l { animation: fan-l both linear; animation-timeline: scroll(root); animation-range: 0 600px; }
+  .fan-r { animation: fan-r both linear; animation-timeline: scroll(root); animation-range: 0 600px; }
+  .hero-fade { animation: fade-out both linear; animation-timeline: scroll(root); animation-range: 0 520px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .rise, .progress, .fan-l, .fan-r, .hero-fade { animation: none !important; }
+}
