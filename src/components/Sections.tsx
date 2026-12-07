@@ -190,7 +190,7 @@ const SOCIALS = [
   { n: "LinkedIn", href: profile.linkedin, side: "left", top: "12%", dur: "6s", delay: "0s" },
   { n: "GitHub", href: profile.github, side: "left", top: "55%", dur: "7.5s", delay: "-4s" },
   { n: "Gmail", href: `mailto:${profile.email}`, side: "right", top: "8%", dur: "7s", delay: "-2s" },
-  { n: "Instagram", href: "https://www.instagram.com/visionchat.online/", side: "right", top: "42%", dur: "8.5s", delay: "-6s" },
+  { n: "Instagram", href: "https://www.instagram.com/emraheliyew", side: "right", top: "42%", dur: "8.5s", delay: "-6s" },
   { n: "Vision Chat", href: "https://visionchat.online", side: "right", top: "72%", dur: "5.5s", delay: "-3s" },
 ];
 
