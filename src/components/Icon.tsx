@@ -21,7 +21,6 @@ const MAP: Record<string, SI> = {
   "HTML": siHtml5, "Bootstrap": siBootstrap,
 };
 
-// Marks simple-icons no longer ships: LinkedIn, and the classic CSS3 shield.
 const EXTRA: Record<string, { hex: string; node: React.ReactNode }> = {
   CSS: {
     hex: "1572B6",
@@ -42,7 +41,6 @@ export default function Icon({ name, className = "h-4 w-4", mono = false }: { na
   const ex = EXTRA[name];
   if (!si && !ex) return null;
   const hex = si ? si.hex : ex.hex;
-  // Near-black marks (Next.js, Fastify, Anthropic, GitHub...) follow the text colour so they stay visible in dark mode.
   const n = parseInt(hex, 16);
   const lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
   const color = mono || lum < 60 ? "currentColor" : `#${hex}`;

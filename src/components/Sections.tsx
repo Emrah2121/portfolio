@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Icon, { hasIcon } from "./Icon";
 import CopyEmail from "./CopyEmail";
 import { Laptop, SafariWindow } from "./Devices";
@@ -185,15 +186,68 @@ export function Work() {
   );
 }
 
+const SOCIALS = [
+  { n: "LinkedIn", href: profile.linkedin, side: "left", top: "12%", dur: "6s", delay: "0s" },
+  { n: "GitHub", href: profile.github, side: "left", top: "55%", dur: "7.5s", delay: "-4s" },
+  { n: "Gmail", href: `mailto:${profile.email}`, side: "right", top: "8%", dur: "7s", delay: "-2s" },
+  { n: "Instagram", href: "https://www.instagram.com/visionchat.online/", side: "right", top: "42%", dur: "8.5s", delay: "-6s" },
+  { n: "Vision Chat", href: "https://visionchat.online", side: "right", top: "72%", dur: "5.5s", delay: "-3s" },
+];
+
+function SocialIcon({ n, className }: { n: string; className: string }) {
+  if (n === "Vision Chat") return <Image src="/logos/visionchat.online.png" alt="" width={32} height={32} className={`${className} rounded-md`} unoptimized />;
+  return <Icon name={n} mono={n === "GitHub"} className={`${className} ${n === "GitHub" ? "text-[#181717]" : ""}`} />;
+}
+
+const WORDS = ["your API", "your online store", "your chatbot", "the job"];
+
 export function CallToAction() {
   return (
-    <section className="bg-band py-20 text-white">
-      <div className="reveal zoom mx-auto max-w-3xl px-5 text-center">
-        <h2 className="text-3xl font-semibold leading-tight tracking-tight md:text-5xl">Have a project or a job offer?<br />Let&apos;s talk about it.</h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-          I&apos;m open to backend roles in Baku and to freelance work on APIs and chat assistants.
+    <section className="cta relative overflow-hidden bg-band py-28 text-white md:py-36">
+      <div aria-hidden className="checker absolute inset-0" />
+      <div aria-hidden className="absolute left-1/2 top-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(59,130,246,.35),rgba(34,197,94,.12),transparent)] blur-2xl" />
+
+      {SOCIALS.map((s) => (
+        <a
+          key={s.n}
+          href={s.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={s.n}
+          className={`bob absolute z-10 hidden h-16 w-16 place-items-center rounded-2xl bg-white shadow-[0_18px_40px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/20 transition hover:scale-110 md:grid ${s.side === "left" ? "left-[6%]" : "right-[6%]"}`}
+          style={{ top: s.top, animationDuration: s.dur, animationDelay: s.delay }}
+        >
+          <SocialIcon n={s.n} className="h-8 w-8" />
+        </a>
+      ))}
+
+      <div className="reveal zoom relative z-10 mx-auto max-w-3xl px-5 text-center">
+        <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
+          Have a project
+          <br />
+          or a job offer?
+        </h2>
+        <p className="mt-5 text-2xl font-bold md:text-4xl">
+          Let&apos;s talk about{" "}
+          <span className="rotator inline-grid h-[1.25em] overflow-hidden align-bottom">
+            {WORDS.map((w, i) => (
+              <span key={w} style={{ animationDelay: `${i * 2.5}s` }} className="bg-gradient-to-r from-[#60a5fa] to-[#4ade80] bg-clip-text text-transparent">{w}</span>
+            ))}
+          </span>
         </p>
-        <a href={`mailto:${profile.email}`} className="btn btn-brand mt-9">Let&apos;s work together <Arrow /></a>
+        <p className="mx-auto mt-6 max-w-lg text-lg text-white/65">
+          Open to backend roles in Baku and freelance work on APIs and chat assistants.
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <a href={`mailto:${profile.email}`} className="btn !rounded-full bg-white px-7 py-3.5 text-base font-bold text-[#121527] hover:scale-105">Let&apos;s work together <Arrow /></a>
+        </div>
+        <div className="mt-8 flex justify-center gap-3 md:hidden">
+          {SOCIALS.map((s) => (
+            <a key={s.n} href={s.href} target="_blank" rel="noreferrer" aria-label={s.n} className="grid h-11 w-11 place-items-center rounded-xl bg-white">
+              <SocialIcon n={s.n} className="h-5 w-5" />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -301,7 +355,7 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-3 md:items-end">
           <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-white/80 hover:text-white">
-            <Icon name="LinkedIn" className="h-5 w-5" /> linkedin.com/in/emrah-aliyev
+            <Icon name="LinkedIn" className="h-5 w-5" /> linkedin.com/in/amrah-aliyev
           </a>
           <a href={profile.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-white/80 hover:text-white">
             <Icon name="GitHub" mono className="h-5 w-5" /> github.com/{profile.githubHandle}

@@ -13,7 +13,6 @@ const links = [
 type VT = { ready: Promise<void> };
 type DocVT = Document & { startViewTransition?: (cb: () => void) => VT };
 
-// Telegram-style switch: the new theme spreads out as a circle from the button.
 function toggleTheme(e: React.MouseEvent) {
   const apply = () => {
     const dark = document.documentElement.classList.toggle("dark");

@@ -28,7 +28,6 @@ function Toolbar({ domain, logo, compact = false }: { domain: string; logo: stri
   );
 }
 
-/** Safari window in the current macOS / iOS style: frosted toolbar, centred pill address field. */
 export function SafariWindow({ domain, logo, shot, priority = false, className = "" }: { domain: string; logo: string; shot: string; priority?: boolean; className?: string }) {
   return (
     <div className={`@container overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-20px_rgba(30,20,60,.35)] ring-1 ring-black/[0.08] dark:ring-white/10 ${className}`}>
@@ -40,7 +39,6 @@ export function SafariWindow({ domain, logo, shot, priority = false, className =
   );
 }
 
-/** MacBook. Pass `children` to draw the screen yourself (sized in cqw of the laptop). */
 export function Laptop({ children }: { children: React.ReactNode }) {
   return (
     <div className="@container px-[5%]">

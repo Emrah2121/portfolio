@@ -2,12 +2,10 @@ import Icon from "./Icon";
 
 const RED = "#ff2d20";
 
-// Same idea as the LinkedIn banner: PHP / Laravel title, motto, tool logos. Sizes use cqw of the laptop.
 export default function LaravelScreen() {
   const logos = ["PHP", "Laravel", "MySQL", "Redis", "Docker", "GitLab"];
   return (
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#fffaf6] via-[#fbf3ee] to-[#f3e7e1] text-[#1f2230]">
-      {/* faint isometric lines like the banner background */}
       <svg aria-hidden className="absolute -right-[6cqw] -top-[4cqw] h-[60cqw] w-[60cqw] text-[#ff2d20]/[0.09]" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.2">
         <path d="M100 10 178 55v90l-78 45-78-45V55z" />
         <path d="M100 40 152 70v60l-52 30-52-30V70z" />
@@ -34,7 +32,6 @@ export default function LaravelScreen() {
         </div>
       </div>
 
-      {/* code card */}
       <div className="absolute bottom-[7cqw] right-[4cqw] w-[38cqw] overflow-hidden rounded-[1.4cqw] bg-[#1e1f2b] font-mono text-[1.45cqw] leading-[1.7] text-[#d6d8e4] shadow-[0_10px_30px_-10px_rgba(0,0,0,.5)]">
         <div className="flex items-center gap-[0.7cqw] border-b border-white/10 px-[1.6cqw] py-[1cqw]">
           <span className="h-[1cqw] w-[1cqw] rounded-full bg-[#ff5f57]" />

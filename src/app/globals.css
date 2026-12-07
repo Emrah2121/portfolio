@@ -62,19 +62,19 @@ body { overflow-x: clip; background: var(--bg); color: var(--ink); }
 .float { animation: float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .rise, .progress, .float, .blob { animation: none !important; }
+  .rise, .progress, .float, .blob, .checker, .bob { animation: none !important; }
+  .rotator > span { animation: none !important; opacity: 0; }
+  .rotator > span:first-child { opacity: 1; transform: none; }
   .js .reveal { opacity: 1 !important; transform: none !important; }
   ::view-transition-new(root) { animation: none !important; }
 }
 
-/* Cards slide in when they enter the screen (RevealObserver adds .in). Hidden only when JS runs. */
 .js .reveal { opacity: 0; transform: translateY(60px); transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .9s cubic-bezier(.2,.7,.2,1) var(--d, 0s), translate .3s, box-shadow .3s, border-color .3s; }
 .js .reveal.from-left { transform: translateX(-90px) rotate(-1.5deg); }
 .js .reveal.from-right { transform: translateX(90px) rotate(1.5deg); }
 .js .reveal.zoom { transform: scale(.92) translateY(30px); }
 .js .reveal.in { opacity: 1; transform: none; }
 
-/* Background */
 .dots {
   background-image: radial-gradient(color-mix(in oklab, var(--ink) 16%, transparent) 1px, transparent 1.2px);
   background-size: 22px 22px;
@@ -91,12 +91,31 @@ body { overflow-x: clip; background: var(--bg); color: var(--ink); }
 @keyframes drift-c { to { transform: translate(-380px, -200px) scale(.85); } }
 .spot { background: radial-gradient(500px circle at var(--x, -999px) var(--y, -999px), color-mix(in oklab, var(--brand) 14%, transparent), transparent 70%); }
 
-/* Telegram-style theme switch: new theme grows as a circle from the button */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
 
-/* Nav underline */
 .navlink { position: relative; }
 .navlink::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #3b82f6, #22c55e); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .navlink:hover::after { transform: scaleX(.5); }
 .navlink.active::after { transform: scaleX(1); }
+
+.checker {
+  background: repeating-conic-gradient(rgba(255,255,255,.055) 0 25%, transparent 0 50%) 0 0 / 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 25%, transparent 85%);
+  animation: checker 5s linear infinite;
+}
+@keyframes checker { to { background-position: 56px 56px; } }
+
+.bob { animation-name: bob; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+@keyframes bob {
+  from { top: 6%; transform: rotate(-8deg); }
+  to { top: 78%; transform: rotate(8deg); }
+}
+
+.rotator { justify-items: start; }
+.rotator > span { grid-area: 1 / 1; opacity: 0; transform: translateY(100%); animation: rotate-word 10s cubic-bezier(.2,.7,.2,1) infinite both; white-space: nowrap; }
+@keyframes rotate-word {
+  0% { opacity: 0; transform: translateY(100%); }
+  4%, 21% { opacity: 1; transform: none; }
+  25%, 100% { opacity: 0; transform: translateY(-100%); }
+}

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** Adds `in` to every `.reveal` element when it scrolls into view (cards slide in from left, right or below). */
 export function RevealObserver() {
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>(".reveal");
@@ -17,7 +16,6 @@ export function RevealObserver() {
   return null;
 }
 
-/** Round "back to top" button with a ring that fills as you scroll. */
 export function ScrollTop() {
   const [show, setShow] = useState(false);
   const [p, setP] = useState(0);
@@ -49,7 +47,6 @@ export function ScrollTop() {
   );
 }
 
-/** Page background: dot grid, slowly drifting colour blobs and a soft light that follows the cursor. */
 export function Backdrop() {
   const spot = useRef<HTMLDivElement>(null);
   useEffect(() => {

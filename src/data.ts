@@ -5,7 +5,7 @@ export const profile = {
   email: "developeremrah29@gmail.com",
   github: "https://github.com/Emrah2121",
   githubHandle: "Emrah2121",
-  linkedin: "https://www.linkedin.com/in/emrah-aliyev/",
+  linkedin: "https://www.linkedin.com/in/amrah-aliyev/",
 };
 
 export const toolkit = [
