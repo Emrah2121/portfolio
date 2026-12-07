@@ -100,16 +100,16 @@ body { overflow-x: clip; background: var(--bg); color: var(--ink); }
 .navlink.active::after { transform: scaleX(1); }
 
 .checker {
-  background: repeating-conic-gradient(rgba(255,255,255,.055) 0 25%, transparent 0 50%) 0 0 / 56px 56px;
-  mask-image: radial-gradient(ellipse 75% 85% at 50% 50%, #000 25%, transparent 85%);
-  animation: checker 5s linear infinite;
+  background: repeating-conic-gradient(rgba(255,255,255,.04) 0 25%, transparent 0 50%) 0 0 / 32px 32px;
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 50%, #000 10%, transparent 80%);
+  animation: checker 4s linear infinite;
 }
-@keyframes checker { to { background-position: 56px 56px; } }
+@keyframes checker { to { background-position: 32px 32px; } }
 
 .bob { animation-name: bob; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes bob {
-  from { top: 6%; transform: rotate(-8deg); }
-  to { top: 78%; transform: rotate(8deg); }
+  from { top: 10%; transform: rotate(-8deg); }
+  to { top: 72%; transform: rotate(8deg); }
 }
 
 .rotator { justify-items: start; }
