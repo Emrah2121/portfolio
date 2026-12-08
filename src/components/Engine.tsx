@@ -93,6 +93,7 @@ function drawAvatar(w: number, h: number) {
 export default function Engine() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const body = document.body;
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);

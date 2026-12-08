@@ -107,7 +107,7 @@ export default function KeyScene() {
         return;
       }
       document.documentElement.classList.add("has-3d");
-      renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1 : 1.5));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth <= 900 ? 1 : 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
@@ -171,8 +171,59 @@ export default function KeyScene() {
         };
       });
 
+      if (matchMedia("(max-width: 900px), (pointer: coarse)").matches) {
+        const SW = 900, SH = 680;
+        renderer.setPixelRatio(1);
+        renderer.setSize(SW, SH, false);
+        cam.left = -SW / 2;
+        cam.right = SW / 2;
+        cam.top = SH / 2;
+        cam.bottom = -SH / 2;
+        cam.updateProjectionMatrix();
+        const sc = (SW * 0.84) / PW;
+        board.position.set(0, 10, 0);
+        board.rotation.set(-0.5, 0.16, -0.24, "XYZ");
+        board.scale.setScalar(sc);
+        board.updateMatrixWorld();
+        plateMat.opacity = rimMat.opacity = 1;
+        for (const k of keys) {
+          k.mesh.position.copy(k.home).applyMatrix4(board.matrixWorld);
+          k.mesh.quaternion.copy(board.quaternion);
+          k.mesh.scale.setScalar(sc);
+        }
+        renderer.render(scene, cam);
+        const url = canvas.toDataURL("image/png");
+        disposables.forEach((d) => d.dispose());
+        renderer.dispose();
+        canvas.style.display = "none";
+        const imgs: HTMLImageElement[] = [];
+        for (const id of ["kbHeroSlot", "kbDock", "footAnchor"]) {
+          const host = document.getElementById(id);
+          if (!host) continue;
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "";
+          img.className = "kb-shot";
+          img.decoding = "async";
+          host.appendChild(img);
+          imgs.push(img);
+        }
+        const io = new IntersectionObserver((en) => en.forEach((e) => e.target.classList.toggle("is-in", e.isIntersecting)), { threshold: 0.25 });
+        imgs.forEach((i) => io.observe(i));
+        cleanup = () => {
+          io.disconnect();
+          imgs.forEach((i) => i.remove());
+          document.documentElement.classList.remove("has-3d");
+        };
+        return;
+      }
+
       let w = innerWidth, h = innerHeight;
+      const mq = matchMedia("(max-width: 900px), (pointer: coarse)");
+      let lite = mq.matches;
+      let hidden = false;
       const resize = () => {
+        lite = mq.matches;
         w = innerWidth;
         h = innerHeight;
         renderer.setSize(w, h, false);
@@ -334,7 +385,7 @@ export default function KeyScene() {
         frameSy = sy;
         lastA = A;
         skip = busy ? 0 : skip + 1;
-        if (skip % 2 === 1) return;
+        if (skip % (lite ? 3 : 2) !== 0) return;
         let target = 0;
         for (const a of anchorRects()) {
           if (a.wt > target) {
@@ -343,13 +394,25 @@ export default function KeyScene() {
           }
         }
         A += (target - A) * 0.12;
+        if (lite && A < 0.01 && target < 0.01) {
+          if (!hidden) {
+            hidden = true;
+            renderer.clear();
+            canvas.style.visibility = "hidden";
+          }
+          return;
+        }
+        if (hidden) {
+          hidden = false;
+          canvas.style.visibility = "";
+        }
 
         const isFront = A > 0.6;
         if (isFront !== front) {
           front = isFront;
           canvas.classList.toggle("is-front", front);
         }
-        const op = Math.round((0.55 + A * 0.45) * 20) / 20;
+        const op = lite ? 1 : Math.round((0.55 + A * 0.45) * 20) / 20;
         if (op !== blurPx) {
           blurPx = op;
           canvas.style.opacity = String(op);
@@ -407,6 +470,13 @@ export default function KeyScene() {
           asmP.copy(tmp).applyMatrix4(board.matrixWorld);
           asmQ.copy(board.quaternion);
 
+          if (lite) {
+            k.mesh.position.copy(asmP);
+            k.mesh.position.z += (1 - e) * 220;
+            k.mesh.quaternion.copy(asmQ);
+            k.mesh.scale.setScalar(scale * Math.max(0.001, e));
+            continue;
+          }
           let yy = (k.sy * wrapH + scrollY * k.par) % wrapH;
           if (yy < 0) yy += wrapH;
           scatP.set(k.sx * w + Math.sin(time * 0.5 + k.ph) * 18, wrapH / 2 - yy + Math.cos(time * 0.7 + k.ph) * 14, k.sz);
