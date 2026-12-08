@@ -25,8 +25,10 @@ export default function Nav() {
       if (el) io.observe(el);
     });
     const onScroll = () => {
-      const c = document.getElementById("contact");
-      setDark(!!c && c.getBoundingClientRect().top < 70);
+      setDark(Array.from(document.querySelectorAll(".dark-zone, #contact")).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < 70 && r.bottom > 70;
+      }));
     };
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });

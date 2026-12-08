@@ -273,3 +273,49 @@ body {
     transition: none;
   }
 }
+
+.dark-zone .tag b {
+  background: #39e27a;
+  color: #0b0b09;
+}
+
+.chip-dark {
+  border-color: rgba(57, 226, 122, 0.3);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff4c2;
+}
+.chip-dark.on {
+  border-color: #39e27a;
+  background: #39e27a;
+  color: #0b0b09;
+}
+
+.has-3d .kb-fallback {
+  visibility: hidden;
+}
+.has-3d .cube {
+  display: none;
+}
+
+.drop > span:not(.caret) {
+  display: inline-block;
+  animation: drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  animation-delay: calc(var(--i) * 110ms + 0.15s);
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) rotate(-8deg);
+  }
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+  vertical-align: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop > span,
+  .caret {
+    animation: none;
+  }
+}

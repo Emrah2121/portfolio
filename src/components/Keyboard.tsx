@@ -17,40 +17,26 @@ function light(hex: string) {
   return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 150;
 }
 
-export default function Keyboard({
-  active,
-  onKey,
-  className = "",
-  cols = 6,
-}: {
-  active?: string | null;
-  onKey?: (name: string | null) => void;
-  className?: string;
-  cols?: number;
-}) {
+export function keyStyle(name: string) {
+  const hex = iconHex(name);
+  const dark = parseInt(hex, 16) < 0x303030 || hex === "181717";
+  return {
+    face: dark ? "#2a2a26" : `#${hex}`,
+    edge: dark ? "#0b0b09" : shade(hex, 0.62),
+    ink: !dark && light(hex) ? "#0b0b09" : "#ffffff",
+  };
+}
+
+export default function Keyboard({ active, className = "", cols = 6 }: { active?: string | null; className?: string; cols?: number }) {
   return (
     <div className={`keyboard rounded-[22px] border-[3px] border-ink bg-[#1b1b18] p-3.5 shadow-[0_0_0_3px_#22c55e,0_30px_0_-6px_#0b0b09,0_40px_60px_-20px_rgba(0,0,0,.6)] ${className}`}>
       <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {KEYS.map((n) => {
-          const hex = iconHex(n);
-          const dark = hex === "000000" || hex === "181717" || hex === "0b0b09";
-          const face = dark ? "#2a2a26" : `#${hex}`;
-          const edge = dark ? "#0b0b09" : shade(hex, 0.62);
-          const ink = !dark && light(hex) ? "#0b0b09" : "#ffffff";
+          const s = keyStyle(n);
           return (
-            <button
-              key={n}
-              type="button"
-              aria-label={n}
-              onMouseEnter={() => onKey?.(n)}
-              onMouseLeave={() => onKey?.(null)}
-              onFocus={() => onKey?.(n)}
-              onBlur={() => onKey?.(null)}
-              className={`keycap grid aspect-square place-items-center rounded-[9px] ${active === n ? "on" : ""}`}
-              style={{ background: face, color: ink, ["--edge" as string]: edge }}
-            >
+            <span key={n} aria-label={n} className={`keycap grid aspect-square place-items-center rounded-[9px] ${active === n ? "on" : ""}`} style={{ background: s.face, color: s.ink, ["--edge" as string]: s.edge }}>
               <Icon name={n} mono className="h-[46%] w-[46%]" />
-            </button>
+            </span>
           );
         })}
       </div>

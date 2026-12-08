@@ -76,39 +76,53 @@ export function SkillsBoard() {
   const [active, setActive] = useState<string | null>(null);
   const group = active ? toolkit.find((g) => g.items.includes(active)) : null;
   const total = toolkit.reduce((s, g) => s + g.items.length, 0);
+  useEffect(() => {
+    const on = (e: Event) => setActive((e as CustomEvent<string | null>).detail);
+    addEventListener("kb:hover", on);
+    return () => removeEventListener("kb:hover", on);
+  }, []);
+  const pick = (n: string | null) => {
+    setActive(n);
+    dispatchEvent(new CustomEvent("kb:press", { detail: n }));
+  };
   return (
     <div className="grid gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-      <ol className="border-t-2 border-ink">
-        {toolkit.map((g, i) => (
-          <li key={g.title} className={`reveal border-b-2 border-dashed border-ink/25 py-5 transition-colors ${group?.title === g.title ? "bg-cream-2" : ""}`} style={{ ["--delay" as string]: `${i * 60}ms` }}>
-            <div className="flex items-baseline gap-4">
-              <span className="font-mono text-xs font-bold text-ink/50">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="text-xl font-bold tracking-tight">{g.title}</h3>
-              <span className="font-mono text-xs font-bold text-lime">×{g.items.length}</span>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2 pl-8">
-              {g.items.map((n) => (
-                <span
-                  key={n}
-                  onMouseEnter={() => setActive(n)}
-                  onMouseLeave={() => setActive(null)}
-                  className={`chip cursor-default ${active === n ? "on" : ""}`}
-                >
-                  {hasIcon(n) && <Icon name={n} className="h-3.5 w-3.5" mono={active === n} />}
-                  {n}
-                </span>
-              ))}
-            </div>
-          </li>
-        ))}
+      <ol className="border-t-2 border-neon/30">
+        {toolkit.map((g, i) => {
+          const on = group?.title === g.title;
+          return (
+            <li key={g.title} className={`reveal border-b-2 border-dashed border-cream/15 py-5 pl-3 transition-colors ${on ? "border-l-4 border-l-neon bg-neon/[0.06]" : "border-l-4 border-l-transparent"}`} style={{ ["--delay" as string]: `${i * 60}ms` }}>
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono text-xs font-bold text-cream/40">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className={`text-xl font-bold tracking-tight transition-colors ${on ? "text-neon" : ""}`}>{g.title}</h3>
+                <span className="font-mono text-xs font-bold text-neon">×{g.items.length}</span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2 pl-8">
+                {g.items.map((n) => (
+                  <span
+                    key={n}
+                    onMouseEnter={() => pick(n)}
+                    onMouseLeave={() => pick(null)}
+                    className={`chip chip-dark cursor-default ${active === n ? "on" : ""}`}
+                  >
+                    {hasIcon(n) && <Icon name={n} className="h-3.5 w-3.5" mono />}
+                    {n}
+                  </span>
+                ))}
+              </div>
+            </li>
+          );
+        })}
       </ol>
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="grid place-items-center px-4 py-10">
-          <Keyboard active={active} onKey={setActive} cols={6} className="w-full max-w-[460px]" />
+        <div className="grid place-items-center px-4 py-12">
+          <div data-kb="skills" className="w-full max-w-[460px]">
+            <Keyboard active={active} cols={6} className="kb-fallback w-full" />
+          </div>
         </div>
-        <div className="mx-auto flex max-w-[460px] items-center justify-between border-2 border-ink bg-ink px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-neon hard-lime">
+        <div className="mx-auto flex max-w-[460px] items-center justify-between border-2 border-neon bg-black/60 px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-neon">
           <span>{active ? `${active}${group ? ` · ${group.title}` : ""}` : "Hover a skill or a key"}</span>
-          <span className="text-cream/60">{KEYS.length} keys · {total} skills</span>
+          <span className="text-cream/50">{KEYS.length} keys · {total} skills</span>
         </div>
       </div>
     </div>

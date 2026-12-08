@@ -75,7 +75,7 @@ export function Hero() {
       <div>
         <p className="tag"><b>Hi, I&apos;m</b><span className="blink">_</span></p>
         <h1 className="mt-5">
-          <span className="pixel-name block text-[clamp(110px,19vw,250px)]">AMRAH</span>
+          <span className="pixel-name drop block whitespace-nowrap text-[clamp(96px,17vw,236px)]">{"AMRAH".split("").map((c, i) => <span key={i} style={{ ["--i" as string]: i }}>{c}</span>)}<span aria-hidden className="caret ml-[0.06em] inline-block h-[0.62em] w-[0.11em] bg-lime" /></span>
           <span className="mt-5 inline-block border-[3px] border-ink bg-ink px-3 py-1.5 font-mono text-[clamp(18px,2.4vw,28px)] font-bold tracking-[0.2em] text-neon hard-lime">
             <Scramble text="ALIYEV" /> <span className="text-cream/70">{"}"}</span>
           </span>
@@ -94,8 +94,8 @@ export function Hero() {
       </div>
       <div className="relative pb-28 lg:pb-36">
         <PixelCard />
-        <div className="float-key absolute -bottom-2 -left-4 w-[62%] max-w-[330px] sm:left-0 lg:-left-16">
-          <Keyboard cols={6} className="w-full" />
+        <div data-kb="hero" className="absolute -bottom-2 -left-4 w-[62%] max-w-[330px] sm:left-0 lg:-left-16">
+          <Keyboard cols={6} className="kb-fallback w-full" />
         </div>
       </div>
     </section>
@@ -208,31 +208,34 @@ export function Work() {
 
 export function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-[1240px] px-5 py-24">
+    <section id="skills" className="dark-zone linegrid relative bg-ink text-cream">
+      <div className="mx-auto max-w-[1240px] px-5 py-28">
       <Tag n="02">Skills</Tag>
-      <h2 className="reveal mt-5 font-pixel text-[clamp(64px,9vw,120px)] leading-[0.8]">What I work with<span className="blink text-lime">_</span></h2>
-      <p className="reveal mt-5 max-w-[520px] text-ink/70">I pick tools for what the project needs. These are the ones I reach for, {toolkit.length} areas in all.</p>
+      <h2 className="reveal mt-5 font-pixel text-[clamp(64px,9vw,120px)] leading-[0.8]">What I work with<span className="blink text-neon">_</span></h2>
+      <p className="reveal mt-5 max-w-[520px] text-cream/60">I pick tools for what the project needs. These are the ones I reach for, {toolkit.length} areas in all.</p>
       <div className="mt-12"><SkillsBoard /></div>
+    </div>
     </section>
   );
 }
 
 export function Experience() {
   return (
-    <section id="experience" className="mx-auto max-w-[1240px] px-5 py-24">
+    <section id="experience" className="dark-zone linegrid relative border-t-2 border-neon/15 bg-ink text-cream">
+      <div className="mx-auto max-w-[1240px] px-5 py-28">
       <Tag n="03">Experience</Tag>
       <h2 className="reveal mt-5 font-pixel text-[clamp(64px,9vw,120px)] leading-[0.8]">Where I&apos;ve worked<span className="text-lime">.</span></h2>
       <div className="mt-14 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <ol className="timeline relative space-y-8 pl-12">
           {experience.map((e) => (
             <li key={e.company} className="reveal relative">
-              <span className="absolute -left-12 top-1 grid h-[26px] w-[26px] place-items-center border-[3px] border-ink bg-lime" />
-              <div className="border-[3px] border-ink bg-cream-2 p-6 hard">
+              <span className="absolute -left-12 top-1 grid h-[26px] w-[26px] place-items-center border-[3px] border-neon bg-ink shadow-[0_0_0_4px_rgba(57,226,122,.15)]" />
+              <div className="border-2 border-neon/40 bg-[#121210] p-6 transition hover:border-neon">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
-                  <h3 className="text-2xl font-bold tracking-tight">{e.role} <span className="text-ink/50">@ {e.company}</span></h3>
+                  <h3 className="text-2xl font-bold tracking-tight">{e.role} <span className="text-neon">@ {e.company}</span></h3>
                   <span className="bg-ink px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-neon">{e.period}</span>
                 </div>
-                <ul className="mt-5 space-y-2.5 text-[15px] text-ink/80">
+                <ul className="mt-5 space-y-2.5 text-[15px] text-cream/75">
                   {e.points.map((pt) => (
                     <li key={pt} className="flex gap-3"><span className="mt-[7px] h-2 w-2 shrink-0 bg-lime" />{pt}</li>
                   ))}
@@ -241,17 +244,18 @@ export function Experience() {
             </li>
           ))}
         </ol>
-        <div id="education" className="reveal self-start border-[3px] border-ink bg-white p-6 hard" style={{ ["--delay" as string]: "120ms" }}>
+        <div id="education" className="reveal self-start border-2 border-neon/40 bg-[#121210] p-6" style={{ ["--delay" as string]: "120ms" }}>
           <p className="tag"><b>[04]</b>Education</p>
           <h3 className="mt-4 text-xl font-bold leading-snug tracking-tight">{education.degree}</h3>
-          <p className="mt-1 text-ink/70">{education.school}</p>
-          <p className="mt-2 font-mono text-xs font-bold text-ink/50">{education.period}</p>
-          <div className="mt-5 space-y-3 border-t-2 border-dashed border-ink/25 pt-5 text-sm text-ink/75">
+          <p className="mt-1 text-cream/70">{education.school}</p>
+          <p className="mt-2 font-mono text-xs font-bold text-neon">{education.period}</p>
+          <div className="mt-5 space-y-3 border-t-2 border-dashed border-cream/15 pt-5 text-sm text-cream/70">
             <p>{education.cert}</p>
             <p>{education.languages}</p>
           </div>
         </div>
       </div>
+    </div>
     </section>
   );
 }
