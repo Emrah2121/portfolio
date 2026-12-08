@@ -5,7 +5,7 @@ import { iconPath } from "./Icon";
 
 const COLS = 7;
 const U = 1;
-const GAP = 0.18;
+const GAP = 0.14;
 
 function rand(seed: number) {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -24,37 +24,59 @@ function luminance(hex: string) {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-function drawCap(name: string, label: string | undefined, color: string) {
+function shade(hex: string, k: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return `#${((f((n >> 16) & 255) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).padStart(6, "0")}`;
+}
+
+function capStyle(label: string | undefined, color: string) {
+  const lum = luminance(color);
+  if (label) {
+    if (lum < 0.15) return { face: "#141412", ink: "#3BFF5B" };
+    return { face: color, ink: lum > 0.55 ? "#0B0B09" : "#FFFFFF" };
+  }
+  if (lum > 0.85) return { face: "#F6F3E4", ink: "#0B0B09" };
+  if (lum < 0.12) return { face: "#141412", ink: "#FFFFFF" };
+  return { face: color, ink: lum > 0.62 ? "#0B0B09" : "#FFFFFF" };
+}
+
+function drawCap(name: string, label: string | undefined, face: string, ink: string) {
   const c = document.createElement("canvas");
   c.width = c.height = 256;
   const g = c.getContext("2d")!;
-  const light = luminance(color) > 0.82;
-  g.fillStyle = label && !light ? color : "#F6F3E4";
+  g.fillStyle = shade(face, 0.82);
   g.fillRect(0, 0, 256, 256);
-  const grd = g.createLinearGradient(0, 0, 0, 256);
-  grd.addColorStop(0, "rgba(255,255,255,.28)");
-  grd.addColorStop(1, "rgba(0,0,0,.12)");
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "rgba(11,11,9,.18)";
-  g.lineWidth = 6;
-  g.strokeRect(14, 14, 228, 228);
+  const r = 34;
+  g.beginPath();
+  g.roundRect(18, 14, 220, 220, r);
+  g.fillStyle = face;
+  g.fill();
+  const hi = g.createRadialGradient(90, 70, 10, 110, 100, 200);
+  hi.addColorStop(0, "rgba(255,255,255,.28)");
+  hi.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = hi;
+  g.fill();
+  const lo = g.createLinearGradient(0, 120, 0, 234);
+  lo.addColorStop(0, "rgba(0,0,0,0)");
+  lo.addColorStop(1, "rgba(0,0,0,.14)");
+  g.fillStyle = lo;
+  g.fill();
+  g.fillStyle = ink;
   if (label) {
-    g.fillStyle = luminance(color) > 0.55 || light ? "#0B0B09" : "#FFFFFF";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    let size = 64;
+    let size = 74;
     g.font = `700 ${size}px "Space Grotesk", system-ui, sans-serif`;
-    while (g.measureText(label).width > 196 && size > 26) {
+    while (g.measureText(label).width > 190 && size > 30) {
       size -= 2;
       g.font = `700 ${size}px "Space Grotesk", system-ui, sans-serif`;
     }
-    g.fillText(label, 128, 134);
+    g.fillText(label, 128, 128);
   } else {
     g.save();
-    g.translate(68, 68);
-    g.scale(5, 5);
-    g.fillStyle = light ? "#0B0B09" : color;
+    g.translate(128 - 70, 124 - 70);
+    g.scale(70 / 12, 70 / 12);
     g.fill(new Path2D(iconPath(name)));
     g.restore();
   }
@@ -102,24 +124,25 @@ export default function KeyScene() {
       const PW = W + 0.9;
 
       const board = new THREE.Group();
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0x161613, roughness: 0.7, transparent: true });
+      const plateMat = new THREE.MeshStandardMaterial({ color: 0x1c1c19, roughness: 0.6, transparent: true });
       const rimMat = new THREE.MeshBasicMaterial({ color: 0x3bff5b, transparent: true });
-      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.6, H + 0.6, 0.5, 4, 0.22), plateMat);
+      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.55, 5, 0.27), plateMat);
       plate.position.z = -0.42;
-      const rim = new THREE.Mesh(new RoundedBoxGeometry(PW, H + 0.9, 0.4, 4, 0.3), rimMat);
-      rim.position.z = -0.62;
+      const rim = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.4, 5, 0.27), rimMat);
+      rim.position.set(0.16, -0.2, -0.66);
       board.add(rim, plate);
       scene.add(board);
 
-      const keyGeo = new RoundedBoxGeometry(U, U, 0.55, 3, 0.14);
+      const keyGeo = new RoundedBoxGeometry(U * 0.94, U * 0.94, 0.72, 4, 0.2);
       const disposables: { dispose: () => void }[] = [keyGeo, plateMat, rimMat, plate.geometry, rim.geometry];
 
       const keys = KEYS.map((k, i) => {
-        const tex = new THREE.CanvasTexture(drawCap(k.name, k.label, k.color));
+        const st = capStyle(k.label, k.color);
+        const tex = new THREE.CanvasTexture(drawCap(k.name, k.label, st.face, st.ink));
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
-        const side = new THREE.MeshStandardMaterial({ color: 0x2a2a25, roughness: 0.55 });
-        const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, emissive: new THREE.Color(0x3bff5b), emissiveIntensity: 0 });
+        const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(shade(st.face, 0.72)), roughness: 0.5 });
+        const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.38, emissive: new THREE.Color(0x3bff5b), emissiveIntensity: 0 });
         disposables.push(tex, side, top);
         const mesh = new THREE.Mesh(keyGeo, [side, side, side, side, top, side]);
         mesh.userData.name = k.name;
@@ -231,7 +254,7 @@ export default function KeyScene() {
         const E = clamp(scrollY / (0.75 * h));
         if (w > 900) {
           const p = $("portraitFrame")?.getBoundingClientRect();
-          if (p && p.width > 10) out.push({ cx: p.left + p.width * 0.04, cy: p.bottom - p.height * 0.1, w: p.width * 0.66, wt: booting ? 0 : 1 - E });
+          if (p && p.width > 10) out.push({ cx: p.left + p.width * 0.2, cy: p.bottom - p.height * 0.1, w: p.width * 0.8, wt: booting ? 0 : 1 - E });
         } else {
           const s = $("kbHeroSlot")?.getBoundingClientRect();
           if (s && s.width > 10) {
@@ -246,7 +269,7 @@ export default function KeyScene() {
           const into = smooth((h - sec.top) / (h * 0.45) - 0.35);
           const leave = smooth(sec.bottom / (h * 0.45) - 0.35);
           const vis = w > 900 ? into * leave : smooth(((Math.min(d.bottom, h) - Math.max(d.top, 0)) / Math.max(1, d.height)) * 1.3 - 0.15);
-          out.push({ cx: d.left + d.width / 2, cy: d.top + d.height / 2, w: d.width * 0.68, wt: vis });
+          out.push({ cx: d.left + d.width / 2, cy: d.top + d.height / 2, w: d.width * 0.8, wt: vis });
         }
         const f = $("footAnchor")?.getBoundingClientRect();
         if (f && f.width > 10) {
@@ -285,7 +308,7 @@ export default function KeyScene() {
 
         const scale = rect.w / PW;
         board.position.set(rect.cx - w / 2, h / 2 - rect.cy + Math.sin(time * 1.3) * 5, 0);
-        board.rotation.set(-0.72 + ptr.ny * 0.06, 0.2 + ptr.nx * 0.08, 0.3, "XYZ");
+        board.rotation.set(-0.5 + ptr.ny * 0.06, 0.16 + ptr.nx * 0.08, -0.24, "XYZ");
         board.scale.setScalar(scale);
         board.updateMatrixWorld();
         plateMat.opacity = rimMat.opacity = clamp(A * 1.6 - 0.6);

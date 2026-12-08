@@ -7,6 +7,7 @@ const TEXT: Record<string, { label: string; color: string }> = {
   OpenAI: { label: "OPENAI", color: "#111110" },
   Groq: { label: "GROQ", color: "#F55036" },
   pgvector: { label: "VECTOR", color: "#3BFF5B" },
+  "Claude Code": { label: "CLAUDE", color: "#D97757" },
   BullMQ: { label: "QUEUE", color: "#FFE98A" },
 };
 
@@ -17,7 +18,7 @@ export const KEYS: KeyDef[] = toolkit
   .filter((n) => !SKIP.has(n))
   .map((n) => {
     const t = TEXT[n];
-    if (t || !hasIcon(n)) return { name: n, label: t?.label ?? n.toUpperCase(), color: t?.color ?? "#FFFFFF" };
+    if (t || !hasIcon(n)) return { name: n, label: t?.label ?? n.toUpperCase(), color: t?.color ?? "#FFF4C2" };
     return { name: n, color: `#${iconHex(n)}` };
   });
 
