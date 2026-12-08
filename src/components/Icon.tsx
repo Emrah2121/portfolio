@@ -36,6 +36,10 @@ export function hasIcon(name: string) {
   return name in MAP || name in EXTRA;
 }
 
+export function iconHex(name: string) {
+  return MAP[name]?.hex ?? EXTRA[name]?.hex ?? "0b0b09";
+}
+
 export default function Icon({ name, className = "h-4 w-4", mono = false }: { name: string; className?: string; mono?: boolean }) {
   const si = MAP[name];
   const ex = EXTRA[name];

@@ -1,23 +1,21 @@
 import Nav from "@/components/Nav";
-import { Backdrop, RevealObserver, ScrollTop } from "@/components/Effects";
-import { About, CallToAction, Experience, Footer, Hero, Process, Services, Stack, Work } from "@/components/Sections";
+import { Cubes, RevealObserver, ScrollTop } from "@/components/Effects";
+import { About, Contact, Experience, Hero, Marquees, Skills, Work } from "@/components/Retro";
 
 export default function Home() {
   return (
     <>
-      <Backdrop />
+      <Cubes />
       <Nav />
       <main>
         <Hero />
+        <Marquees />
         <About />
-        <Process />
         <Work />
-        <CallToAction />
+        <Skills />
         <Experience />
-        <Services />
-        <Stack />
+        <Contact />
       </main>
-      <Footer />
       <ScrollTop />
       <RevealObserver />
     </>
