@@ -147,7 +147,13 @@ export default function Engine() {
 
     const nav = $("#nav");
     const meta = document.querySelector('meta[name="theme-color"]');
+    let swapT = 0;
     const setTheme = (dark: boolean) => {
+      if (body.classList.contains("is-dark") === dark) return;
+      const root = document.documentElement;
+      root.classList.add("theme-swap");
+      clearTimeout(swapT);
+      swapT = window.setTimeout(() => root.classList.remove("theme-swap"), 80);
       body.classList.toggle("is-dark", dark);
       meta?.setAttribute("content", dark ? "#0B0B09" : "#FFF4C2");
     };
@@ -412,13 +418,15 @@ export default function Engine() {
           scrollTrigger: {
             trigger: "#hwork",
             pin: true,
+            anticipatePin: 1,
             start: "top top",
-            end: () => `+=${dist()}`,
-            scrub: 0.8,
+            end: () => `+=${Math.round(dist() * 1.2)}`,
+            scrub: true,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
-              if (bar) bar.style.width = `${(s.progress * 100).toFixed(1)}%`;
-              if (num) num.textContent = String(Math.min(cards.length, 1 + Math.floor(s.progress * cards.length))).padStart(2, "0");
+              if (bar) bar.style.clipPath = `inset(0 ${(100 - s.progress * 100).toFixed(2)}% 0 0)`;
+              const n = String(Math.min(cards.length, 1 + Math.floor(s.progress * cards.length))).padStart(2, "0");
+              if (num && num.textContent !== n) num.textContent = n;
             },
           },
         });

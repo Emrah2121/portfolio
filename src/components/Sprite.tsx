@@ -129,11 +129,15 @@ const MAPS: Record<string, string[]> = {
 
 export default function Sprite({ name, className = "skill-sprite" }: { name: string; className?: string }) {
   const map = MAPS[name] ?? MAPS.screen;
+  const paths: Record<string, string> = {};
+  map.forEach((row, y) =>
+    row.split("").forEach((c, x) => {
+      if (c !== ".") paths[c] = (paths[c] ?? "") + `M${x} ${y}h1v1h-1z`;
+    })
+  );
   return (
-    <svg viewBox="0 0 12 12" className={`${className} sprite`} aria-hidden>
-      {map.flatMap((row, y) =>
-        row.split("").map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} className={`sp-${c}`} />))
-      )}
+    <svg viewBox="0 0 12 12" className={`${className} sprite`} shapeRendering="crispEdges" aria-hidden>
+      {Object.entries(paths).map(([c, d]) => <path key={c} d={d} className={`sp-${c}`} />)}
     </svg>
   );
 }

@@ -220,7 +220,7 @@ export function Work() {
           {projects.map((p) => (
             <article key={p.domain} className="pcard">
               <div className="pcard-art">
-                <Image src={`/shots/${p.domain}.jpg`} alt={`${p.name} home page`} fill sizes="500px" />
+                <Image src={`/shots/${p.domain}.jpg`} alt={`${p.name} home page`} fill sizes="(max-width: 900px) 100vw, 500px" loading="eager" />
                 <span className="pcard-co"><img src={p.logo} alt="" /></span>
                 <span className="pcard-kind">{p.kind}</span>
               </div>
