@@ -2289,3 +2289,56 @@ body.is-dark .sp-w {
     animation-iteration-count: 1 !important;
   }
 }
+
+.work {
+  padding-block: clamp(80px, 10vw, 140px);
+}
+.work-head {
+  margin-bottom: clamp(36px, 4vw, 56px);
+}
+.reel {
+  overflow: hidden;
+  padding: 10px 0 34px;
+}
+.reel-track {
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  animation: reel 70s linear infinite;
+  will-change: transform;
+}
+.reel:hover .reel-track,
+.reel:focus-within .reel-track {
+  animation-play-state: paused;
+}
+@keyframes reel {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.reel .pcard {
+  width: clamp(320px, 34vw, 500px);
+  height: auto;
+  margin-right: 28px;
+}
+.reel .pcard-body {
+  overflow: visible;
+}
+@media (max-width: 900px) {
+  .reel .pcard {
+    width: 84vw;
+    margin-right: 18px;
+  }
+  .reel-track {
+    animation-duration: 50s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    overflow-x: auto;
+  }
+  .reel-track {
+    animation: none;
+  }
+}
+

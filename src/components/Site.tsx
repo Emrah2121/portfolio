@@ -205,37 +205,39 @@ export function Skills() {
   );
 }
 
+function ProjectCard({ p, copy }: { p: (typeof projects)[number]; copy?: boolean }) {
+  return (
+    <article className="pcard" aria-hidden={copy || undefined} inert={copy || undefined}>
+      <div className="pcard-art">
+        <Image src={`/shots/${p.domain}.jpg`} alt={copy ? "" : `${p.name} home page`} fill sizes="(max-width: 900px) 84vw, 500px" loading="eager" />
+        <span className="pcard-co"><img src={p.logo} alt="" /></span>
+        <span className="pcard-kind">{p.kind}</span>
+      </div>
+      <div className="pcard-body">
+        <h3 className="pcard-title">{p.name}</h3>
+        <span className="pcard-tag">{p.domain}</span>
+        <p className="pcard-desc">{p.text}</p>
+        <ul className="pcard-highlights">{p.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+        <div className="stack-chips">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>
+        <div className="pcard-links"><a href={p.url} target="_blank" rel="noopener" className="plink primary">Live demo ↗</a></div>
+      </div>
+    </article>
+  );
+}
+
 export function Work() {
   return (
     <section id="work" className="work" data-theme="light">
-      <div id="hwork" className="hwork">
-        <div id="hworkTrack" className="hwork-track">
-          <div className="hwork-intro">
-            <Label n="01">Work</Label>
-            <h2 className="sec-title big"><Scr text="Things I've built." /></h2>
-            <p className="sec-sub">Stores, CRMs, a state hospital site and my own AI product. All of them live, all of them used every day.</p>
-            <div className="hwork-hint">Keep scrolling <i className="arrow-px" /></div>
-            <div className="hwork-counter"><b id="hworkNum">01</b> / {String(projects.length).padStart(2, "0")}</div>
-          </div>
-          {projects.map((p) => (
-            <article key={p.domain} className="pcard">
-              <div className="pcard-art">
-                <Image src={`/shots/${p.domain}.jpg`} alt={`${p.name} home page`} fill sizes="(max-width: 900px) 100vw, 500px" loading="eager" />
-                <span className="pcard-co"><img src={p.logo} alt="" /></span>
-                <span className="pcard-kind">{p.kind}</span>
-              </div>
-              <div className="pcard-body" data-lenis-prevent>
-                <h3 className="pcard-title">{p.name}</h3>
-                <span className="pcard-tag">{p.domain}</span>
-                <p className="pcard-desc">{p.text}</p>
-                <ul className="pcard-highlights">{p.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
-                <div className="stack-chips">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>
-                <div className="pcard-links"><a href={p.url} target="_blank" rel="noopener" className="plink primary">Live demo ↗</a></div>
-              </div>
-            </article>
-          ))}
+      <div className="wrap work-head">
+        <Label n="01">Work</Label>
+        <h2 className="sec-title big"><Scr text="Things I've built." /></h2>
+        <p className="sec-sub">Stores, CRMs, a state hospital site and my own AI product. All of them live, all of them used every day.</p>
+      </div>
+      <div className="reel">
+        <div className="reel-track">
+          {projects.map((p) => <ProjectCard key={p.domain} p={p} />)}
+          {projects.map((p) => <ProjectCard key={`${p.domain}-2`} p={p} copy />)}
         </div>
-        <div className="hwork-bar"><i id="hworkBar" /></div>
       </div>
     </section>
   );

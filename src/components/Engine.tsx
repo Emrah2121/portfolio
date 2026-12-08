@@ -405,33 +405,6 @@ export default function Engine() {
         gsap.fromTo(s, { xPercent: i % 2 ? 40 : -40, opacity: 0 }, { xPercent: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: ".foot", start: `top ${95 - i * 6}%`, end: `top ${50 - i * 6}%`, scrub: 0.6 } });
       });
 
-      const track = $("#hworkTrack");
-      const num = $("#hworkNum");
-      const bar = $("#hworkBar");
-      const cards = $$(".pcard");
-      mm.add("(min-width: 901px)", () => {
-        if (!track) return;
-        const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-        const tween = gsap.to(track, {
-          x: () => -dist(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#hwork",
-            pin: true,
-            anticipatePin: 1,
-            start: "top top",
-            end: () => `+=${Math.round(dist() * 1.2)}`,
-            scrub: true,
-            invalidateOnRefresh: true,
-            onUpdate: (s) => {
-              if (bar) bar.style.clipPath = `inset(0 ${(100 - s.progress * 100).toFixed(2)}% 0 0)`;
-              const n = String(Math.min(cards.length, 1 + Math.floor(s.progress * cards.length))).padStart(2, "0");
-              if (num && num.textContent !== n) num.textContent = n;
-            },
-          },
-        });
-        return () => tween.kill();
-      });
     }
 
     const rows = $$(".skill-row");
