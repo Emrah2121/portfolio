@@ -1,19 +1,64 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { KEYS, keyStyle } from "./Keyboard";
+import { KEYS } from "./keys";
 import { iconPath } from "./Icon";
 
-const COLS = 6;
+const COLS = 7;
 const U = 1;
-const GAP = 0.2;
+const GAP = 0.18;
 
 function rand(seed: number) {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 }
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (v: number) => {
+  const t = clamp(v);
+  return t * t * (3 - 2 * t);
+};
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-function ease(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function luminance(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+function drawCap(name: string, label: string | undefined, color: string) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const light = luminance(color) > 0.82;
+  g.fillStyle = label && !light ? color : "#F6F3E4";
+  g.fillRect(0, 0, 256, 256);
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, "rgba(255,255,255,.28)");
+  grd.addColorStop(1, "rgba(0,0,0,.12)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "rgba(11,11,9,.18)";
+  g.lineWidth = 6;
+  g.strokeRect(14, 14, 228, 228);
+  if (label) {
+    g.fillStyle = luminance(color) > 0.55 || light ? "#0B0B09" : "#FFFFFF";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    let size = 64;
+    g.font = `700 ${size}px "Space Grotesk", system-ui, sans-serif`;
+    while (g.measureText(label).width > 196 && size > 26) {
+      size -= 2;
+      g.font = `700 ${size}px "Space Grotesk", system-ui, sans-serif`;
+    }
+    g.fillText(label, 128, 134);
+  } else {
+    g.save();
+    g.translate(68, 68);
+    g.scale(5, 5);
+    g.fillStyle = light ? "#0B0B09" : color;
+    g.fill(new Path2D(iconPath(name)));
+    g.restore();
+  }
+  return c;
 }
 
 export default function KeyScene() {
@@ -29,6 +74,7 @@ export default function KeyScene() {
     (async () => {
       const THREE = await import("three");
       const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
+      await document.fonts?.ready;
       const canvas = ref.current;
       if (!alive || !canvas) return;
 
@@ -45,77 +91,60 @@ export default function KeyScene() {
       const scene = new THREE.Scene();
       const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -4000, 4000);
       cam.position.z = 2000;
-      scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-      const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+      const sun = new THREE.DirectionalLight(0xffffff, 2.2);
       sun.position.set(-0.5, 0.9, 1.2);
       scene.add(sun);
 
       const rows = Math.ceil(KEYS.length / COLS);
       const W = COLS * U + (COLS - 1) * GAP;
       const H = rows * U + (rows - 1) * GAP;
-      const PW = W + 1;
+      const PW = W + 0.9;
 
       const board = new THREE.Group();
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0x1b1b18, roughness: 0.75, transparent: true });
-      const rimMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true });
-      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.5, 4, 0.3), plateMat);
+      const plateMat = new THREE.MeshStandardMaterial({ color: 0x161613, roughness: 0.7, transparent: true });
+      const rimMat = new THREE.MeshBasicMaterial({ color: 0x3bff5b, transparent: true });
+      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.6, H + 0.6, 0.5, 4, 0.22), plateMat);
       plate.position.z = -0.42;
-      const rim = new THREE.Mesh(new RoundedBoxGeometry(PW, H + 1, 0.4, 4, 0.42), rimMat);
+      const rim = new THREE.Mesh(new RoundedBoxGeometry(PW, H + 0.9, 0.4, 4, 0.3), rimMat);
       rim.position.z = -0.62;
       board.add(rim, plate);
       scene.add(board);
 
-      const keyGeo = new RoundedBoxGeometry(U, U, 0.55, 3, 0.16);
+      const keyGeo = new RoundedBoxGeometry(U, U, 0.55, 3, 0.14);
       const disposables: { dispose: () => void }[] = [keyGeo, plateMat, rimMat, plate.geometry, rim.geometry];
 
-      const keys = KEYS.map((name, i) => {
-        const s = keyStyle(name);
-        const c = document.createElement("canvas");
-        c.width = c.height = 256;
-        const g = c.getContext("2d")!;
-        g.fillStyle = s.face;
-        g.fillRect(0, 0, 256, 256);
-        const grd = g.createLinearGradient(0, 0, 0, 256);
-        grd.addColorStop(0, "rgba(255,255,255,.22)");
-        grd.addColorStop(1, "rgba(0,0,0,.14)");
-        g.fillStyle = grd;
-        g.fillRect(0, 0, 256, 256);
-        g.save();
-        g.translate(68, 68);
-        g.scale(5, 5);
-        g.fillStyle = s.ink;
-        g.fill(new Path2D(iconPath(name)));
-        g.restore();
-        const tex = new THREE.CanvasTexture(c);
+      const keys = KEYS.map((k, i) => {
+        const tex = new THREE.CanvasTexture(drawCap(k.name, k.label, k.color));
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
-        const side = new THREE.MeshStandardMaterial({ color: s.edge, roughness: 0.55 });
-        const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+        const side = new THREE.MeshStandardMaterial({ color: 0x2a2a25, roughness: 0.55 });
+        const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, emissive: new THREE.Color(0x3bff5b), emissiveIntensity: 0 });
         disposables.push(tex, side, top);
         const mesh = new THREE.Mesh(keyGeo, [side, side, side, side, top, side]);
-        mesh.userData.name = name;
+        mesh.userData.name = k.name;
         scene.add(mesh);
         const col = i % COLS;
         const row = Math.floor(i / COLS);
-        const edge = rand(i + 1) < 0.85;
-        const sideSign = rand(i + 7) < 0.5 ? -1 : 1;
+        const sideSign = i % 2 ? -1 : 1;
         return {
-          name,
+          name: k.name,
           mesh,
+          top,
           home: new THREE.Vector3(col * (U + GAP) - W / 2 + U / 2, -(row * (U + GAP) - H / 2 + U / 2), 0),
-          sx: edge ? sideSign * (0.36 + rand(i + 3) * 0.13) : (rand(i + 3) - 0.5) * 0.5,
+          sx: sideSign * (0.12 + rand(i + 3) * 0.36),
           sy: rand(i + 11),
           sz: (rand(i + 13) - 0.5) * 600,
-          size: edge ? 22 + rand(i + 17) * 20 : 14 + rand(i + 17) * 8,
-          par: 0.25 + rand(i + 19) * 0.6,
+          size: 26 + rand(i + 17) * 26,
+          par: 0.2 + rand(i + 19) * 0.7,
           ph: rand(i + 23) * Math.PI * 2,
           rx: rand(i + 29) * Math.PI * 2,
           ry: rand(i + 31) * Math.PI * 2,
           rz: rand(i + 37) * Math.PI * 2,
           vr: 0.15 + rand(i + 41) * 0.35,
-          speed: 0.07 + rand(i + 43) * 0.07,
-          f: 0,
+          delay: rand(i + 47) * 0.35,
           press: 0,
+          glow: 0,
         };
       });
 
@@ -143,8 +172,35 @@ export default function KeyScene() {
       addEventListener("pointermove", onMove, { passive: true });
 
       let external: string | null = null;
-      const onPress = (e: Event) => { external = (e as CustomEvent<string | null>).detail; };
+      const onPress = (e: Event) => {
+        external = (e as CustomEvent<string | null>).detail;
+      };
       addEventListener("kb:press", onPress);
+
+      let actx: AudioContext | null = null;
+      const click = () => {
+        try {
+          if (!actx || actx.state !== "running") return;
+          const t = actx.currentTime;
+          const o = actx.createOscillator();
+          const gn = actx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(1900 + Math.random() * 500, t);
+          o.frequency.exponentialRampToValueAtTime(600, t + 0.03);
+          gn.gain.setValueAtTime(0.035, t);
+          gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+          o.connect(gn).connect(actx.destination);
+          o.start(t);
+          o.stop(t + 0.06);
+        } catch {}
+      };
+      const unlock = () => {
+        try {
+          actx ??= new AudioContext();
+          actx.resume();
+        } catch {}
+      };
+      addEventListener("pointerdown", unlock, { once: true });
 
       const ray = new THREE.Raycaster();
       const ndc = new THREE.Vector2();
@@ -156,8 +212,8 @@ export default function KeyScene() {
       const scatP = new THREE.Vector3();
       const tmp = new THREE.Vector3();
 
-      let T = 0;
-      let plateA = 0;
+      const $ = (id: string) => document.getElementById(id);
+      let A = 0;
       let hovered: string | null = null;
       let lastHover: string | null = null;
       let idle: { name: string; until: number } | null = null;
@@ -165,8 +221,40 @@ export default function KeyScene() {
       let raf = 0;
       let last = performance.now();
       let time = 0;
-      const anchors = () => Array.from(document.querySelectorAll<HTMLElement>("[data-kb]"));
-      let anchorRect = { cx: 0, cy: 0, w: 300 };
+      let front = false;
+      let blurPx = -1;
+      let rect = { cx: w * 0.7, cy: h * 0.6, w: 320 };
+
+      const anchorRects = () => {
+        const out: { cx: number; cy: number; w: number; wt: number }[] = [];
+        const booting = document.body.classList.contains("is-booting");
+        const E = clamp(scrollY / (0.75 * h));
+        if (w > 900) {
+          const p = $("portraitFrame")?.getBoundingClientRect();
+          if (p && p.width > 10) out.push({ cx: p.left + p.width * 0.04, cy: p.bottom - p.height * 0.1, w: p.width * 0.66, wt: booting ? 0 : 1 - E });
+        } else {
+          const s = $("kbHeroSlot")?.getBoundingClientRect();
+          if (s && s.width > 10) {
+            const vis = clamp((Math.min(s.bottom, h) - Math.max(s.top, 0)) / Math.max(1, s.height));
+            out.push({ cx: s.left + s.width / 2, cy: s.top + s.height / 2, w: s.width * 0.9, wt: booting ? 0 : smooth(vis * 1.3 - 0.15) });
+          }
+        }
+        const dock = $("kbDock");
+        const sec = $("skills")?.getBoundingClientRect();
+        if (dock && sec) {
+          const d = dock.getBoundingClientRect();
+          const into = smooth((h - sec.top) / (h * 0.45) - 0.35);
+          const leave = smooth(sec.bottom / (h * 0.45) - 0.35);
+          const vis = w > 900 ? into * leave : smooth(((Math.min(d.bottom, h) - Math.max(d.top, 0)) / Math.max(1, d.height)) * 1.3 - 0.15);
+          out.push({ cx: d.left + d.width / 2, cy: d.top + d.height / 2, w: d.width * 0.68, wt: vis });
+        }
+        const f = $("footAnchor")?.getBoundingClientRect();
+        if (f && f.width > 10) {
+          const vis = smooth(((Math.min(f.bottom, h) - Math.max(f.top, 0)) / Math.max(1, f.height)) * 1.4 - 0.2);
+          out.push({ cx: f.left + f.width / 2, cy: f.top + f.height / 2, w: f.width * 0.9, wt: vis });
+        }
+        return out;
+      };
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
@@ -175,80 +263,86 @@ export default function KeyScene() {
         last = now;
         time += dt;
 
-        let best = 0;
-        for (const el of anchors()) {
-          const r = el.getBoundingClientRect();
-          if (r.width < 10) continue;
-          let vis = Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.max(1, Math.min(r.height, h));
-          if (el.dataset.kb === "hero" && w >= 1024) vis *= 1 - Math.min(1, scrollY / 260);
-          else vis *= Math.max(0, 1 - Math.abs(r.top + r.height / 2 - h / 2) / (h * 0.55));
-          if (vis > best) {
-            best = vis;
-            anchorRect = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width };
+        let target = 0;
+        for (const a of anchorRects()) {
+          if (a.wt > target) {
+            target = a.wt;
+            rect = a;
           }
         }
-        T = best > (T > 0.5 ? 0.4 : 0.55) ? 1 : 0;
+        A += (target - A) * 0.12;
 
-        const scale = (anchorRect.w / PW) * 1.08;
-        board.position.set(anchorRect.cx - w / 2, h / 2 - anchorRect.cy + Math.sin(time * 1.3) * 6, 0);
-        board.rotation.set(-0.78 + ptr.ny * 0.06, 0.22 + ptr.nx * 0.08, 0.36, "XYZ");
+        const isFront = A > 0.6;
+        if (isFront !== front) {
+          front = isFront;
+          canvas.classList.toggle("is-front", front);
+        }
+        const b = Math.round((1 - A) * 35) / 10;
+        if (b !== blurPx) {
+          blurPx = b;
+          canvas.style.filter = b > 0.2 ? `blur(${b}px)` : "";
+        }
+
+        const scale = rect.w / PW;
+        board.position.set(rect.cx - w / 2, h / 2 - rect.cy + Math.sin(time * 1.3) * 5, 0);
+        board.rotation.set(-0.72 + ptr.ny * 0.06, 0.2 + ptr.nx * 0.08, 0.3, "XYZ");
         board.scale.setScalar(scale);
         board.updateMatrixWorld();
-        plateA += (T - plateA) * 0.08;
-        plateMat.opacity = rimMat.opacity = Math.max(0, plateA * 1.4 - 0.4);
+        plateMat.opacity = rimMat.opacity = clamp(A * 1.6 - 0.6);
         board.visible = plateMat.opacity > 0.01;
 
         hovered = null;
-        if (T > 0.8 && ptr.x > -999) {
+        if (A > 0.85 && ptr.x > -999) {
           ndc.set(ptr.nx, ptr.ny);
           ray.setFromCamera(ndc, cam);
           const hit = ray.intersectObjects(meshes, false)[0];
           if (hit) hovered = hit.object.userData.name as string;
         }
+        document.body.classList.toggle("kb-hover", !!hovered);
         if (tip.current) {
-          tip.current.style.opacity = hovered ? "1" : "0";
+          tip.current.classList.toggle("is-on", !!hovered);
           if (hovered) {
             tip.current.textContent = hovered;
-            tip.current.style.transform = `translate(${ptr.x + 14}px, ${ptr.y + 18}px)`;
+            tip.current.style.transform = `translate(${ptr.x + 16}px, ${ptr.y + 18}px)`;
           }
         }
         if (hovered !== lastHover) {
           lastHover = hovered;
+          if (hovered) click();
           dispatchEvent(new CustomEvent("kb:hover", { detail: hovered }));
         }
 
-        if (T > 0.9 && !hovered && !external && now > nextIdle) {
-          idle = { name: KEYS[Math.floor(Math.random() * KEYS.length)], until: now + 170 };
-          nextIdle = now + 260 + Math.random() * 520;
+        if (A > 0.9 && !hovered && !external && now > nextIdle) {
+          idle = { name: KEYS[Math.floor(Math.random() * KEYS.length)].name, until: now + 160 };
+          nextIdle = now + 140 + Math.random() * 320;
         }
         if (idle && now > idle.until) idle = null;
 
         const wrapH = h + 320;
+        const small = w < 700 ? 0.62 : 1;
         for (const k of keys) {
-          k.f += (T - k.f) * k.speed;
-          const e = ease(Math.min(1, Math.max(0, k.f)));
-          const pressed = k.name === hovered || k.name === external || k.name === idle?.name;
+          const e = ease(clamp((A - k.delay) / (1 - 0.35)));
+          const lit = k.name === hovered || k.name === external;
+          const pressed = lit || k.name === idle?.name;
           k.press += ((pressed ? 1 : 0) - k.press) * 0.35;
+          k.glow += ((lit ? 1 : 0) - k.glow) * 0.2;
+          k.top.emissiveIntensity = k.glow * 0.45;
 
           tmp.copy(k.home);
-          tmp.z = -0.24 * k.press;
+          tmp.z = -0.24 * k.press + (k.name === hovered ? 0.5 * k.glow : 0);
           asmP.copy(tmp).applyMatrix4(board.matrixWorld);
           asmQ.copy(board.quaternion);
 
           let yy = (k.sy * wrapH + scrollY * k.par) % wrapH;
           if (yy < 0) yy += wrapH;
-          scatP.set(
-            k.sx * w + Math.sin(time * 0.5 + k.ph) * 18,
-            wrapH / 2 - yy + Math.cos(time * 0.7 + k.ph) * 14,
-            k.sz
-          );
+          scatP.set(k.sx * w + Math.sin(time * 0.5 + k.ph) * 18, wrapH / 2 - yy + Math.cos(time * 0.7 + k.ph) * 14, k.sz);
           eul.set(k.rx + time * k.vr, k.ry + time * k.vr * 0.8, k.rz + time * k.vr * 0.5);
           scatQ.setFromEuler(eul);
 
           k.mesh.position.lerpVectors(scatP, asmP, e);
           k.mesh.position.z += Math.sin(e * Math.PI) * 300;
           k.mesh.quaternion.slerpQuaternions(scatQ, asmQ, e);
-          k.mesh.scale.setScalar(k.size * (w < 700 ? 0.65 : 1) * (1 - e) + scale * e);
+          k.mesh.scale.setScalar(k.size * small * (1 - e) + scale * e);
         }
 
         renderer.render(scene, cam);
@@ -260,8 +354,10 @@ export default function KeyScene() {
         removeEventListener("resize", resize);
         removeEventListener("pointermove", onMove);
         removeEventListener("kb:press", onPress);
+        removeEventListener("pointerdown", unlock);
         disposables.forEach((d) => d.dispose());
         renderer.dispose();
+        actx?.close();
         document.documentElement.classList.remove("has-3d");
       };
     })();
@@ -276,8 +372,9 @@ export default function KeyScene() {
     const c = trail.current;
     if (!c || matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
     const g = c.getContext("2d")!;
-    const dots: { x: number; y: number; t: number }[] = [];
-    const S = 8;
+    const dots: { x: number; y: number; life: number; n: number }[] = [];
+    const S = 14;
+    let n = 0;
     let raf = 0;
     const size = () => {
       c.width = innerWidth;
@@ -288,17 +385,27 @@ export default function KeyScene() {
       const x = Math.floor(e.clientX / S) * S;
       const y = Math.floor(e.clientY / S) * S;
       const l = dots[dots.length - 1];
-      if (!l || l.x !== x || l.y !== y) dots.push({ x, y, t: performance.now() });
+      if (l && l.x === x && l.y === y) return;
+      dots.push({ x, y, life: 1, n: n++ });
+      if (dots.length > 60) dots.shift();
     };
-    const draw = (now: number) => {
+    const draw = () => {
       raf = requestAnimationFrame(draw);
       g.clearRect(0, 0, c.width, c.height);
-      while (dots.length && now - dots[0].t > 520) dots.shift();
-      for (const d of dots) {
-        const a = 1 - (now - d.t) / 520;
-        g.fillStyle = `rgba(34,197,94,${a * 0.85})`;
-        g.fillRect(d.x, d.y, S, S);
+      const dark = document.body.classList.contains("is-dark");
+      for (let i = dots.length - 1; i >= 0; i--) {
+        const d = dots[i];
+        d.life -= 0.045;
+        if (d.life <= 0) {
+          dots.splice(i, 1);
+          continue;
+        }
+        g.globalAlpha = d.life;
+        g.fillStyle = d.n % 3 === 0 ? (dark ? "#F6F3E4" : "#0B0B09") : "#3BFF5B";
+        const s = S * (0.4 + d.life * 0.6);
+        g.fillRect(d.x + (S - s) / 2, d.y + (S - s) / 2, s, s);
       }
+      g.globalAlpha = 1;
     };
     raf = requestAnimationFrame(draw);
     addEventListener("pointermove", move, { passive: true });
@@ -312,9 +419,9 @@ export default function KeyScene() {
 
   return (
     <>
-      <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[5] h-screen w-screen" />
-      <canvas ref={trail} aria-hidden className="pointer-events-none fixed inset-0 z-[90]" />
-      <div ref={tip} aria-hidden className="pointer-events-none fixed left-0 top-0 z-[91] border-2 border-ink bg-neon px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-ink opacity-0 shadow-[3px_3px_0_#0b0b09] transition-opacity" />
+      <canvas id="scene" ref={ref} aria-hidden />
+      <canvas id="trail" ref={trail} aria-hidden />
+      <div ref={tip} className="kb-tip" aria-hidden />
     </>
   );
 }
