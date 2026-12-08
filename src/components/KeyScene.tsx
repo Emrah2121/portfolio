@@ -102,12 +102,12 @@ export default function KeyScene() {
 
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: devicePixelRatio < 2, powerPreference: "high-performance" });
       } catch {
         return;
       }
       document.documentElement.classList.add("has-3d");
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1 : 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
@@ -124,16 +124,16 @@ export default function KeyScene() {
       const PW = W + 0.9;
 
       const board = new THREE.Group();
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0x1c1c19, roughness: 0.6, transparent: true });
+      const plateMat = new THREE.MeshLambertMaterial({ color: 0x1c1c19, transparent: true });
       const rimMat = new THREE.MeshBasicMaterial({ color: 0x3bff5b, transparent: true });
-      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.55, 5, 0.27), plateMat);
+      const plate = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.55, 3, 0.27), plateMat);
       plate.position.z = -0.42;
-      const rim = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.4, 5, 0.27), rimMat);
+      const rim = new THREE.Mesh(new RoundedBoxGeometry(W + 0.7, H + 0.7, 0.4, 3, 0.27), rimMat);
       rim.position.set(0.16, -0.2, -0.66);
       board.add(rim, plate);
       scene.add(board);
 
-      const keyGeo = new RoundedBoxGeometry(U * 0.94, U * 0.94, 0.72, 4, 0.2);
+      const keyGeo = new RoundedBoxGeometry(U * 0.94, U * 0.94, 0.72, 2, 0.2);
       const disposables: { dispose: () => void }[] = [keyGeo, plateMat, rimMat, plate.geometry, rim.geometry];
 
       const keys = KEYS.map((k, i) => {
@@ -141,8 +141,8 @@ export default function KeyScene() {
         const tex = new THREE.CanvasTexture(drawCap(k.name, k.label, st.face, st.ink));
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 4;
-        const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(shade(st.face, 0.72)), roughness: 0.5 });
-        const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.38, emissive: new THREE.Color(0x3bff5b), emissiveIntensity: 0 });
+        const side = new THREE.MeshLambertMaterial({ color: new THREE.Color(shade(st.face, 0.72)) });
+        const top = new THREE.MeshLambertMaterial({ map: tex, emissive: new THREE.Color(0x3bff5b), emissiveIntensity: 0 });
         disposables.push(tex, side, top);
         const mesh = new THREE.Mesh(keyGeo, [side, side, side, side, top, side]);
         mesh.userData.name = k.name;
@@ -185,12 +185,17 @@ export default function KeyScene() {
       resize();
       addEventListener("resize", resize);
 
-      const ptr = { x: -9999, y: -9999, nx: 0, ny: 0 };
+      const ptr = { x: -9999, y: -9999, nx: 0, ny: 0, moved: false };
+      let lastSy = -1;
+      let frameSy = -1;
+      let lastA = -1;
+      let skip = 0;
       const onMove = (e: PointerEvent) => {
         ptr.x = e.clientX;
         ptr.y = e.clientY;
         ptr.nx = (e.clientX / w) * 2 - 1;
         ptr.ny = -(e.clientY / h) * 2 + 1;
+        ptr.moved = true;
       };
       addEventListener("pointermove", onMove, { passive: true });
 
@@ -248,34 +253,72 @@ export default function KeyScene() {
       let blurPx = -1;
       let rect = { cx: w * 0.7, cy: h * 0.6, w: 320 };
 
+      type Box = { left: number; top: number; width: number; height: number };
+      const pageBox = (el: HTMLElement | null): Box | null => {
+        if (!el || !el.offsetWidth) return null;
+        let top = 0, left = 0;
+        let n: HTMLElement | null = el;
+        while (n) {
+          top += n.offsetTop;
+          left += n.offsetLeft;
+          n = n.offsetParent as HTMLElement | null;
+        }
+        return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+      };
+      let boxes: Record<string, Box | null> = {};
+      let stickyTop = 0;
+      let sticky = false;
+      const measure = () => {
+        const dock = $("kbDock");
+        boxes = {
+          portrait: pageBox($("portraitFrame")),
+          slot: pageBox($("kbHeroSlot")),
+          dockParent: pageBox(dock?.parentElement ?? null),
+          dock: pageBox(dock),
+          skills: pageBox($("skills")),
+          foot: pageBox($("footAnchor")),
+        };
+        if (dock) {
+          const cs = getComputedStyle(dock);
+          sticky = cs.position === "sticky";
+          stickyTop = parseFloat(cs.top) || 0;
+        }
+      };
+      measure();
+      const ro = new ResizeObserver(measure);
+      ro.observe(document.body);
+      addEventListener("resize", measure);
+      const measureLater = window.setTimeout(measure, 3500);
+
+      const view = (bx: Box | null, sy: number) => (bx ? { left: bx.left, top: bx.top - sy, width: bx.width, height: bx.height, bottom: bx.top - sy + bx.height } : null);
+      const seen = (r: { top: number; bottom: number; height: number }) => clamp((Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.max(1, r.height));
+
       const anchorRects = () => {
         const out: { cx: number; cy: number; w: number; wt: number }[] = [];
+        const sy = scrollY;
         const booting = document.body.classList.contains("is-booting");
-        const E = clamp(scrollY / (0.75 * h));
+        const E = clamp(sy / (0.75 * h));
         if (w > 900) {
-          const p = $("portraitFrame")?.getBoundingClientRect();
-          if (p && p.width > 10) out.push({ cx: p.left + p.width * 0.2, cy: p.bottom - p.height * 0.1, w: p.width * 0.8, wt: booting ? 0 : 1 - E });
+          const p = view(boxes.portrait, sy);
+          if (p) out.push({ cx: p.left + p.width * 0.2, cy: p.bottom - p.height * 0.1, w: p.width * 0.8, wt: booting ? 0 : 1 - E });
         } else {
-          const s = $("kbHeroSlot")?.getBoundingClientRect();
-          if (s && s.width > 10) {
-            const vis = clamp((Math.min(s.bottom, h) - Math.max(s.top, 0)) / Math.max(1, s.height));
-            out.push({ cx: s.left + s.width / 2, cy: s.top + s.height / 2, w: s.width * 0.9, wt: booting ? 0 : smooth(vis * 1.3 - 0.15) });
-          }
+          const s = view(boxes.slot, sy);
+          if (s) out.push({ cx: s.left + s.width / 2, cy: s.top + s.height / 2, w: s.width * 0.9, wt: booting ? 0 : smooth(seen(s) * 1.3 - 0.15) });
         }
-        const dock = $("kbDock");
-        const sec = $("skills")?.getBoundingClientRect();
-        if (dock && sec) {
-          const d = dock.getBoundingClientRect();
+        const par = view(boxes.dockParent, sy);
+        const sec = view(boxes.skills, sy);
+        const db = boxes.dock;
+        if (par && sec && db) {
+          let top = par.top;
+          if (sticky) top = Math.min(Math.max(par.top, stickyTop), par.bottom - db.height);
+          const d = { left: db.left, top, width: db.width, height: db.height, bottom: top + db.height };
           const into = smooth((h - sec.top) / (h * 0.45) - 0.35);
           const leave = smooth(sec.bottom / (h * 0.45) - 0.35);
-          const vis = w > 900 ? into * leave : smooth(((Math.min(d.bottom, h) - Math.max(d.top, 0)) / Math.max(1, d.height)) * 1.3 - 0.15);
+          const vis = w > 900 ? into * leave : smooth(seen(d) * 1.3 - 0.15);
           out.push({ cx: d.left + d.width / 2, cy: d.top + d.height / 2, w: d.width * 0.8, wt: vis });
         }
-        const f = $("footAnchor")?.getBoundingClientRect();
-        if (f && f.width > 10) {
-          const vis = smooth(((Math.min(f.bottom, h) - Math.max(f.top, 0)) / Math.max(1, f.height)) * 1.4 - 0.2);
-          out.push({ cx: f.left + f.width / 2, cy: f.top + f.height / 2, w: f.width * 0.9, wt: vis });
-        }
+        const f = view(boxes.foot, sy);
+        if (f) out.push({ cx: f.left + f.width / 2, cy: f.top + f.height / 2, w: f.width * 0.9, wt: smooth(seen(f) * 1.4 - 0.2) });
         return out;
       };
 
@@ -286,6 +329,12 @@ export default function KeyScene() {
         last = now;
         time += dt;
 
+        const sy = scrollY;
+        const busy = sy !== frameSy || ptr.moved || Math.abs(A - lastA) > 0.0005 || !!hovered;
+        frameSy = sy;
+        lastA = A;
+        skip = busy ? 0 : skip + 1;
+        if (skip % 2 === 1) return;
         let target = 0;
         for (const a of anchorRects()) {
           if (a.wt > target) {
@@ -300,10 +349,10 @@ export default function KeyScene() {
           front = isFront;
           canvas.classList.toggle("is-front", front);
         }
-        const b = Math.round((1 - A) * 35) / 10;
-        if (b !== blurPx) {
-          blurPx = b;
-          canvas.style.filter = b > 0.2 ? `blur(${b}px)` : "";
+        const op = Math.round((0.55 + A * 0.45) * 20) / 20;
+        if (op !== blurPx) {
+          blurPx = op;
+          canvas.style.opacity = String(op);
         }
 
         const scale = rect.w / PW;
@@ -314,22 +363,24 @@ export default function KeyScene() {
         plateMat.opacity = rimMat.opacity = clamp(A * 1.6 - 0.6);
         board.visible = plateMat.opacity > 0.01;
 
-        hovered = null;
-        if (A > 0.85 && ptr.x > -999) {
+        if (A > 0.85 && ptr.x > -999 && (ptr.moved || scrollY !== lastSy)) {
+          ptr.moved = false;
+          lastSy = scrollY;
+          hovered = null;
           ndc.set(ptr.nx, ptr.ny);
           ray.setFromCamera(ndc, cam);
           const hit = ray.intersectObjects(meshes, false)[0];
           if (hit) hovered = hit.object.userData.name as string;
-        }
-        document.body.classList.toggle("kb-hover", !!hovered);
-        if (tip.current) {
-          tip.current.classList.toggle("is-on", !!hovered);
-          if (hovered) {
+        } else if (A <= 0.85) hovered = null;
+        if (hovered) {
+          if (tip.current) {
             tip.current.textContent = hovered;
             tip.current.style.transform = `translate(${ptr.x + 16}px, ${ptr.y + 18}px)`;
           }
         }
         if (hovered !== lastHover) {
+          document.body.classList.toggle("kb-hover", !!hovered);
+          tip.current?.classList.toggle("is-on", !!hovered);
           lastHover = hovered;
           if (hovered) click();
           dispatchEvent(new CustomEvent("kb:hover", { detail: hovered }));
@@ -375,6 +426,9 @@ export default function KeyScene() {
       cleanup = () => {
         cancelAnimationFrame(raf);
         removeEventListener("resize", resize);
+        removeEventListener("resize", measure);
+        ro.disconnect();
+        clearTimeout(measureLater);
         removeEventListener("pointermove", onMove);
         removeEventListener("kb:press", onPress);
         removeEventListener("pointerdown", unlock);
@@ -412,8 +466,17 @@ export default function KeyScene() {
       dots.push({ x, y, life: 1, n: n++ });
       if (dots.length > 60) dots.shift();
     };
+    let drawn = false;
     const draw = () => {
       raf = requestAnimationFrame(draw);
+      if (!dots.length) {
+        if (drawn) {
+          g.clearRect(0, 0, c.width, c.height);
+          drawn = false;
+        }
+        return;
+      }
+      drawn = true;
       g.clearRect(0, 0, c.width, c.height);
       const dark = document.body.classList.contains("is-dark");
       for (let i = dots.length - 1; i >= 0; i--) {

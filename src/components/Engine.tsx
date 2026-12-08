@@ -98,10 +98,6 @@ export default function Engine() {
     const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s);
     const $$ = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(document.querySelectorAll<T>(s));
     const offs: (() => void)[] = [];
-    const on = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => {
-      addEventListener(t, f, o);
-      offs.push(() => removeEventListener(t, f));
-    };
     const mm = gsap.matchMedia();
 
     let lenis: Lenis | null = null;
@@ -186,17 +182,22 @@ export default function Engine() {
     let lastY = scrollY;
     let boost = 0;
     const bandX = tracks.map(() => 0);
+    let halves = tracks.map((t) => t.scrollWidth / 2);
+    const measureBands = () => (halves = tracks.map((t) => t.scrollWidth / 2));
+    addEventListener("resize", measureBands);
+    offs.push(() => removeEventListener("resize", measureBands));
+    document.fonts?.ready.then(measureBands);
     const bandTick = () => {
       const dy = Math.abs(scrollY - lastY);
       lastY = scrollY;
       boost += (Math.min(dy * 0.6, 30) - boost) * 0.1;
       tracks.forEach((t, i) => {
         const dir = Number(t.dataset.dir ?? 1);
-        const half = t.scrollWidth / 2;
+        const half = halves[i] || 1;
         bandX[i] -= dir * (0.6 + boost);
         if (bandX[i] <= -half) bandX[i] += half;
         if (bandX[i] > 0) bandX[i] -= half;
-        t.style.transform = `translate3d(${bandX[i]}px,0,0)`;
+        t.style.transform = `translate3d(${bandX[i].toFixed(1)}px,0,0)`;
       });
     };
     if (!reduced) {
@@ -233,9 +234,15 @@ export default function Engine() {
     const hover = { on: false, x: 0, y: 0 };
     let src: HTMLCanvasElement | null = null;
     const work = document.createElement("canvas");
+    let lastKey = "";
+    const fit = (cv: HTMLCanvasElement, w: number, h: number) => {
+      if (cv.width !== w) cv.width = w;
+      if (cv.height !== h) cv.height = h;
+    };
+    const csz = { width: canvas?.clientWidth ?? 0, height: canvas?.clientHeight ?? 0 };
     const drawPortrait = () => {
       if (!canvas) return;
-      const r = canvas.getBoundingClientRect();
+      const r = csz;
       const dpr = Math.min(devicePixelRatio, 2);
       const W = Math.max(1, Math.round(r.width * dpr));
       const H = Math.max(1, Math.round(r.height * dpr));
@@ -247,14 +254,16 @@ export default function Engine() {
       if (!src) src = drawAvatar(W, H);
       const g = canvas.getContext("2d")!;
       const block = Math.max(1, Math.round(px.intro + px.scroll));
+      const key = `${W}x${H}:${block}:${hover.on ? `${Math.round(hover.x / 14)},${Math.round(hover.y / 14)}` : "-"}`;
+      if (key === lastKey) return;
+      lastKey = key;
       if (readout) readout.textContent = `PX ${String(block).padStart(2, "0")}`;
       g.imageSmoothingEnabled = false;
       if (block <= 1) g.drawImage(src, 0, 0);
       else {
         const sw = Math.max(1, Math.ceil(W / (block * dpr)));
         const sh = Math.max(1, Math.ceil(H / (block * dpr)));
-        work.width = sw;
-        work.height = sh;
+        fit(work, sw, sh);
         const wg = work.getContext("2d")!;
         wg.imageSmoothingEnabled = true;
         wg.drawImage(src, 0, 0, sw, sh);
@@ -272,8 +281,7 @@ export default function Engine() {
         g.clip();
         g.imageSmoothingEnabled = false;
         const sw = Math.ceil(S / grid);
-        work.width = sw;
-        work.height = sw;
+        fit(work, sw, sw);
         const wg = work.getContext("2d")!;
         wg.drawImage(src, x, y, S, S, 0, 0, sw, sw);
         g.drawImage(work, 0, 0, sw, sw, x, y, S, S);
@@ -291,7 +299,11 @@ export default function Engine() {
     };
     if (canvas) {
       drawPortrait();
-      const ro = new ResizeObserver(() => drawPortrait());
+      const ro = new ResizeObserver((en) => {
+        csz.width = en[0].contentRect.width;
+        csz.height = en[0].contentRect.height;
+        drawPortrait();
+      });
       ro.observe(canvas);
       offs.push(() => ro.disconnect());
       if (matchMedia("(hover: hover)").matches) {
@@ -314,6 +326,7 @@ export default function Engine() {
         stage.addEventListener("pointermove", move);
         stage.addEventListener("pointerleave", leave);
         const tiltTick = () => {
+          if (Math.abs(tilt.tx - tilt.rx) < 0.01 && Math.abs(tilt.ty - tilt.ry) < 0.01) return;
           tilt.rx += (tilt.tx - tilt.rx) * 0.08;
           tilt.ry += (tilt.ty - tilt.ry) * 0.08;
           if (frameEl && innerWidth > 900) frameEl.style.transform = `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`;
@@ -455,12 +468,19 @@ export default function Engine() {
     });
 
     const footBar = $(".foot-bar");
-    const fab = () => {
-      if (!footBar) return;
-      const lift = Math.max(0, innerHeight - footBar.getBoundingClientRect().top);
-      document.documentElement.style.setProperty("--fab-lift", `${Math.min(lift, 110)}px`);
-    };
-    on("scroll", fab, { passive: true });
+    let lastLift = -1;
+    if (footBar)
+      ScrollTrigger.create({
+        trigger: footBar,
+        start: "top bottom",
+        end: "bottom bottom",
+        onUpdate: (st) => {
+          const lift = Math.round(st.progress * Math.min(110, footBar.offsetHeight));
+          if (lift === lastLift) return;
+          lastLift = lift;
+          document.documentElement.style.setProperty("--fab-lift", `${lift}px`);
+        },
+      });
 
     const boot = $("#boot");
     const grid = $("#bootGrid");
